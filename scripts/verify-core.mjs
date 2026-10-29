@@ -39,4 +39,50 @@ for (const [label, pattern] of required) {
   assert.match(html, pattern, `Missing core regression guard: ${label}`);
 }
 
+
+function extractFunction(source, name) {
+  const marker = `function ${name}(`;
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, `Expected function ${name}`);
+  const open = source.indexOf("{", start);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "\"" || ch === "'" || ch === "`") { quote = ch; continue; }
+    if (ch === "{") depth++;
+    if (ch === "}" && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error(`Unclosed function ${name}`);
+}
+
+const mergeSource = extractFunction(html, "mergeHabitHistory");
+const mergeContext = { data: {}, HABITS: [{ id: "water" }, { id: "sleep" }] };
+vm.runInNewContext(`${mergeSource}; this.mergeHabitHistory = mergeHabitHistory;`, mergeContext);
+mergeContext.data["2026-10-29"] = { water: false };
+mergeContext.mergeHabitHistory([{ day: "2026-10-29", habits: { water: true, sleep: true } }]);
+assert.equal(mergeContext.data["2026-10-29"].water, false, "Explicit local false must beat stale remote true");
+assert.equal(mergeContext.data["2026-10-29"].sleep, true, "Remote value should fill a missing local habit");
+mergeContext.data["2026-10-29"].water = true;
+mergeContext.mergeHabitHistory([{ day: "2026-10-29", habits: { water: false, sleep: false } }]);
+assert.equal(mergeContext.data["2026-10-29"].water, true, "Explicit local true must beat stale remote false");
+
+const taskMapperSource = extractFunction(html, "cloudTaskToLocal");
+const taskMapperContext = {};
+vm.runInNewContext(`${taskMapperSource}; this.cloudTaskToLocal = cloudTaskToLocal;`, taskMapperContext);
+const mappedTask = taskMapperContext.cloudTaskToLocal({
+  id: "task-1", title: "Study", category: "Study", due_date: "2026-10-30",
+  start_time: "18:00", end_time: "19:00", is_done: false,
+  created_at: "2026-10-29T10:00:00.000Z", updated_at: "2026-10-29T10:00:00.000Z"
+});
+assert.equal(mappedTask.startTime, "18:00", "Cloud task start time must survive mapping");
+assert.equal(mappedTask.endTime, "19:00", "Cloud task end time must survive mapping");
+
 console.log(`Dinchariya core checks passed: ${inlineScripts.length} inline script(s), ${ids.length} unique IDs, cache ${cache}, ${required.length} feature guards.`);
