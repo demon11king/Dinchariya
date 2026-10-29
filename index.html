@@ -925,7 +925,7 @@ syncBtn.addEventListener("click",async()=>{
 
 
 /* Profile selector, date navigator, editable custom routine and live clock */
-function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS))}catch(e){toast("Could not save routine settings. Export a backup first.")}}
+function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch(e){toast("Could not save routine settings. Export a backup first.");return false}}
 let lastScheduleMinute="";
 function updateClock(){
  const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
@@ -1000,7 +1000,7 @@ function initRoutineControls(){
   const item={id:old?.id||"custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),title:title.slice(0,80),sub:document.getElementById("routineDescription").value.trim().slice(0,140),time:document.getElementById("routineDisplayTime").value.trim().slice(0,40)||"Flexible",startTime:st,endTime:et,group:old?.group||"Custom"};
   if(old)Object.assign(old,item);else{if(activeProfile!=="custom"){toast("The preset routine can be edited but not expanded from this control.");return}CUSTOM_HABITS.push(item)}
   if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS))}catch{toast("Could not save the routine. Free device storage and try again.");return}}
-  else saveProfileState();
+  else if(!saveProfileState())return;
   HABITS=list;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
   refreshRoutineChoices(item.id);toast(old?"Activity updated.":"Activity added.");
  });
@@ -1009,7 +1009,7 @@ function initRoutineControls(){
   const name=list[ix].title;if(!confirm('Remove "'+name.replace(/"/g,'\\"')+'" from this routine? Past completion records are retained but will not count toward this routine’s current totals.'))return;
   list.splice(ix,1);
   if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS))}catch{toast("Could not save the routine.");return}}
-  else saveProfileState();
+  else if(!saveProfileState())return;
   HABITS=list;render();drawWeeklyChart();refreshRoutineChoices();toast("Activity removed. Existing history is retained.");
  });
  routineModal.addEventListener("click",e=>{if(e.target===routineModal)closeRoutineEditor()});
