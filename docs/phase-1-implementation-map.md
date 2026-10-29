@@ -112,3 +112,9 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - User-visible error feedback asks for storage access recovery and reload. No local data is deleted by this guard; only in-memory state is reset on the failed switch.
 - Service-worker cache advanced to `dinchariya-v26`.
 - Source-level checks only; account switching and storage denial still require browser-level verification.
+
+
+## Daily reset save feedback — 2026-10-29
+- Reset Today now reports success only when the local persistence call succeeds. If persistence fails, the previous day checklist is restored in memory and the dashboard/weekly graph/next-step guidance are refreshed.
+- Service-worker cache advanced to `dinchariya-v27`.
+- Static source checks only; quota/denied-storage behavior still needs browser testing.
