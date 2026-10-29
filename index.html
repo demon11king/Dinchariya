@@ -1011,7 +1011,14 @@ function initRoutineControls(){
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
  profile.addEventListener("change",()=>setProfile(profile.value));
- document.getElementById("restoreAyurvedaBtn").addEventListener("click",()=>{if(!confirm("Restore the original Ayurveda routine? Your edited version will be replaced."))return;AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));removeLocal("dinchariya-ayurveda-custom-v1");HABITS=AYURVEDA_HABITS;render();drawWeeklyChart();toast("Original Ayurveda template restored.");});
+ document.getElementById("restoreAyurvedaBtn").addEventListener("click",()=>{
+ if(!confirm("Restore the original Ayurveda routine? Your edited version will be replaced."))return;
+ const before=AYURVEDA_HABITS.map(h=>({...h})),savedBefore=readLocal("dinchariya-ayurveda-custom-v1");
+ AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
+ try{removeLocal("dinchariya-ayurveda-custom-v1");}
+ catch{AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...before);HABITS=AYURVEDA_HABITS;try{if(savedBefore!==null)writeLocal("dinchariya-ayurveda-custom-v1",savedBefore)}catch{}toast("Could not restore the template because device storage is unavailable. Your previous routine was restored where possible.");return;}
+ HABITS=AYURVEDA_HABITS;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();toast("Original Ayurveda template restored.");
+});
  date.addEventListener("change",()=>{if(!date.value)return;today=date.value;viewingCustomDate=today!==todayKey();if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();toast("Viewing "+prettyDate(today));});
  document.getElementById("todayBtn").addEventListener("click",()=>{today=todayKey();viewingCustomDate=false;date.value=today;if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();});
  document.getElementById("editRoutineBtn").addEventListener("click",()=>openRoutineEditor());
@@ -1019,6 +1026,7 @@ function initRoutineControls(){
  const routineModal=document.getElementById("routineModal"),routineForm=document.getElementById("routineForm");
  let routineEditingId=null;
  function routineList(){return activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS}
+ function saveAyurvedaRoutine(before){try{writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));return true}catch{AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...before.map(h=>({...h})));HABITS=AYURVEDA_HABITS;toast("Could not save the routine. Your previous version was restored where possible; free device storage and try again.");return false}}
  function refreshRoutineChoices(selectedId){
   const list=routineList(),select=document.getElementById("routineActivitySelect");select.innerHTML="";
   list.forEach(h=>{const option=document.createElement("option");option.value=h.id;option.textContent=h.title;select.append(option)});
@@ -1059,7 +1067,7 @@ function initRoutineControls(){
   const item={id:old?.id||"custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),title:title.slice(0,80),sub:document.getElementById("routineDescription").value.trim().slice(0,140),time:document.getElementById("routineDisplayTime").value.trim().slice(0,40)||"Flexible",startTime:st,endTime:et,group:old?.group||"Custom"};
   if(old)Object.assign(old,item);else{if(activeProfile!=="custom"){toast("The preset routine can be edited but not expanded from this control.");return}CUSTOM_HABITS.push(item)}
   let routineSaved=false;
-  if(activeProfile==="ayurveda"){try{writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));routineSaved=true}catch{toast("Could not save the routine. Free device storage and try again.")}}
+  if(activeProfile==="ayurveda")routineSaved=saveAyurvedaRoutine(before);
   else routineSaved=saveProfileState();
   if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
   HABITS=list;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
