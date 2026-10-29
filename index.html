@@ -397,6 +397,16 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
 .task-meta .schedule-badge{color:#e0ff7b}
 @media(max-width:390px){.welcome-card{padding:22px 17px;border-radius:23px}.task-form .schedule-field{grid-column:1/-1}}
 
+
+/* Chart polish: consistent baseline, wider bars, readable mobile labels */
+#completionChart.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:clamp(5px,1.6vw,14px);height:205px;padding:14px 10px 9px;border:1px solid #ffffff0c;border-radius:18px;background:linear-gradient(180deg,#171d12,#10130d)}
+#completionChart .chart-col{height:100%;min-width:0;justify-content:flex-end;gap:8px}
+#completionChart .chart-value{font-size:clamp(.62rem,1.8vw,.75rem);font-weight:750;color:#dfff83;font-variant-numeric:tabular-nums;white-space:nowrap}
+#completionChart .chart-track{height:124px;width:min(100%,42px);background:repeating-linear-gradient(to top,#202719 0,#202719 1px,transparent 1px,transparent 25%);border:1px solid #ffffff0c;border-radius:10px 10px 7px 7px;overflow:hidden;display:flex;align-items:flex-end}
+#completionChart .chart-bar{width:100%;background:linear-gradient(180deg,#e8ff9a,#a5d82c);border-radius:8px 8px 4px 4px;box-shadow:0 0 16px #dfff8318;transition:height .25s ease}
+#completionChart .chart-label{font-size:clamp(.62rem,1.8vw,.74rem);font-weight:650;color:#a8b19b;white-space:nowrap}
+@media(max-width:390px){#completionChart.chart{padding:12px 6px 8px;gap:4px;height:190px}#completionChart .chart-track{height:112px;width:100%;max-width:32px}#completionChart .chart-label{font-size:.62rem}}
+
 </style>
 </head>
 <body>
