@@ -1,0 +1,23 @@
+name: Core regression checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/profile-scheduling-foundation]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dependency-free regression checks
+        run: node scripts/verify-core.mjs
