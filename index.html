@@ -569,9 +569,57 @@ const week=document.getElementById("week");week.innerHTML="";for(let i=6;i>=0;i-
 }
 let toastTimer;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 document.getElementById("resetToday").addEventListener("click",()=>{if(confirm("Reset today's checklist? Your previous days will stay saved.")){data[today]={};save();toast("Today's checklist has been reset.")}});
-document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({app:"Dinchariya",version:2,exportedAt:new Date().toISOString(),history:data,tasks:tasks},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Habits and tasks exported.");});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ const histories={custom:loadHistory(profileHistoryKey("custom")),ayurveda:loadHistory(profileHistoryKey("ayurveda"))};
+ histories[activeProfile]=JSON.parse(JSON.stringify(data));
+ const routines={custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h}))};
+ const backup={app:"Dinchariya",version:3,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t}))};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast("Full backup exported: both profiles, routines, history, and tasks.");
+});
 document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),incoming=parsed.history||parsed;if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("Invalid history");if(parsed.tasks!==undefined&&!Array.isArray(parsed.tasks))throw Error("Invalid tasks");if(!confirm("Import this backup and merge it with your current habits and tasks?"))return;for(const [k,v] of Object.entries(incoming)){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==="object"&&!Array.isArray(v))data[k]={...(data[k]||{}),...v}}if(Array.isArray(parsed.tasks)){const merged=new Map(tasks.map(t=>[t.id,t]));for(const t of parsed.tasks){if(t&&typeof t.id==="string"&&typeof t.title==="string")merged.set(t.id,{...merged.get(t.id),...t})}tasks=Array.from(merged.values());saveTasks()}save();toast("Habits and tasks imported.");}catch{toast("That file is not a valid Dinchariya backup.");}finally{e.target.value="";}});
+document.getElementById("importFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid backup");
+  const hasHistories=parsed.histories!==undefined;
+  if(hasHistories&&(!parsed.histories||typeof parsed.histories!=="object"||Array.isArray(parsed.histories)))throw Error("Invalid histories");
+  if(parsed.tasks!==undefined&&!Array.isArray(parsed.tasks))throw Error("Invalid tasks");
+  if(parsed.routines!==undefined&&(!parsed.routines||typeof parsed.routines!=="object"||Array.isArray(parsed.routines)))throw Error("Invalid routines");
+  if(parsed.routines&&(parsed.routines.custom!==undefined&&!Array.isArray(parsed.routines.custom)||parsed.routines.ayurveda!==undefined&&!Array.isArray(parsed.routines.ayurveda)))throw Error("Invalid routine lists");
+  const legacy=parsed.history||(!hasHistories?parsed:null);
+  if(!hasHistories&&(!legacy||typeof legacy!=="object"||Array.isArray(legacy)))throw Error("Invalid history");
+  if(!confirm("Import this backup? Profile histories will be merged by date, tasks by ID, and included routine definitions will replace the matching routines."))return;
+  if(hasHistories){
+   for(const profileName of ["custom","ayurveda"]){
+    const incoming=parsed.histories[profileName];
+    if(incoming===undefined)continue;
+    if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("Invalid profile history");
+    const key=profileHistoryKey(profileName),current=loadHistory(key);
+    for(const [day,checks] of Object.entries(incoming))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
+    localStorage.setItem(key,JSON.stringify(current));
+   }
+  }else{
+   const key=profileHistoryKey(activeProfile),current=loadHistory(key);
+   for(const [day,checks] of Object.entries(legacy))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
+   localStorage.setItem(key,JSON.stringify(current));
+  }
+  if(parsed.routines?.custom){CUSTOM_HABITS=parsed.routines.custom.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h}));localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));}
+  if(parsed.routines?.ayurveda){AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...parsed.routines.ayurveda.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h})));localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));}
+  if(Array.isArray(parsed.tasks)){
+   const merged=new Map(tasks.map(t=>[t.id,t]));
+   for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string")merged.set(t.id,{...merged.get(t.id),...t});
+   tasks=Array.from(merged.values());saveTasks();
+  }
+  data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
+  HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+  saveProfileState();save();drawWeeklyChart();renderTasks();
+  toast("Backup imported. Profile histories, routines, and tasks have been restored.");
+ }catch(err){toast("Could not import this backup. Check that it is a valid Dinchariya export.");}
+ finally{e.target.value="";}
+});
 document.getElementById("installHelp").addEventListener("click",()=>toast("After the site is deployed, open it in Chrome, tap ⋮, then Add to Home screen or Install app."));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installBtn").classList.remove("hidden")});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredInstall){toast("Open your browser menu and choose Install app.");return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById("installBtn").classList.add("hidden")});
