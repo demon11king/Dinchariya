@@ -347,6 +347,36 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   .stat .label{font-size:.6rem!important}
 }
 
+
+/* Dinchariya visual refresh: olive-black surfaces and luminous lime accents */
+:root{--bg:#090b08;--panel:#151911;--panel2:#242b19;--text:#f5f7ec;--muted:#a8b19a;--line:#303a25;--accent:#c6ff3d;--accentText:#1b2605;--gold:#e6e9a2;--shadow:0 22px 65px #0008}
+body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b08 70%);color:var(--text)}
+.logo{background:linear-gradient(145deg,#e5ff91,#b8f52e);color:#182204;box-shadow:0 0 30px #c6ff3d24}
+.hero{background:linear-gradient(135deg,#34431a 0%,#202b12 44%,#171b11 100%);border-color:#718c2e;box-shadow:0 24px 70px #0007}
+.hero:after{border-color:#d9ff6c22;box-shadow:0 0 0 24px #d9ff6c08,0 0 0 48px #d9ff6c05}
+.bar span{background:linear-gradient(90deg,#a8df25,#e0ff68);box-shadow:0 0 22px #c6ff3d55}
+.stat,.habit,.insights,.task-panel{background:linear-gradient(145deg,#191e14,#10130d);border-color:#ffffff12}
+.habit.done{background:linear-gradient(145deg,#2c3a16,#19220f);border-color:#7da51d}
+.check:checked,.task-check:checked{background:var(--accent);border-color:var(--accent)}
+.task-form button,.footer .primary{background:linear-gradient(110deg,#dfff83,#b9f42f);color:#202b08}
+.task-filters button.active,.choice-row button[aria-pressed="true"]{background:#35431b;border-color:#b1df35;color:#efffc9}
+.compass{background:linear-gradient(145deg,#202914,#13170f);border-color:#586d27}
+.mobile-dock{background:#14180fef;border-color:#68772d}
+.mobile-dock a[aria-current="page"]{color:#e5ff89;background:#303b19}
+.control-deck{margin:0 0 16px;padding:16px;border:1px solid #58662a;border-radius:21px;background:linear-gradient(145deg,#202715f2,#11150df2);box-shadow:0 15px 40px #0004}
+.control-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.control-heading>div{display:grid;gap:3px}.control-heading strong{font-size:1rem;letter-spacing:-.025em}
+.control-kicker{font-size:.62rem;letter-spacing:.16em;font-weight:850;color:#d0ff55}
+.live-clock{font-size:1rem;font-weight:800;letter-spacing:.045em;font-variant-numeric:tabular-nums;color:#e0ff7b;background:#0b1007;border:1px solid #6a7c2b;border-radius:12px;padding:8px 10px;white-space:nowrap}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.control-field{display:grid;gap:6px;min-width:0}.control-field>span{font-size:.72rem;color:#bdc8a7;font-weight:700}
+.control-field select,.control-field input{width:100%;min-width:0;background:#0d1209;color:#f4f7e9;border:1px solid #414c2b;border-radius:12px;padding:11px 10px;min-height:44px}
+.control-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.control-actions button{border:1px solid #52632a;background:#2a3518;color:#efffc9;border-radius:999px;padding:8px 11px;font-size:.76rem;font-weight:750}
+.control-actions button:first-child{background:#d2ff5a;color:#1c2608;border-color:#d2ff5a}
+.control-note{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:#a8b398}
+@media(max-width:390px){.control-deck{padding:13px}.control-actions button{font-size:.7rem;padding:8px 9px}.live-clock{font-size:.88rem}}
+
 </style>
 </head>
 <body>
@@ -747,6 +777,50 @@ syncBtn.addEventListener("click",async()=>{
   }
 })();
 
-render();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+/* Profile selector, date navigator, editable custom routine and live clock */
+function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS))}catch(e){toast("Could not save routine settings. Export a backup first.")}}
+function updateClock(){
+ const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
+ el.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
+ el.title=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ if(!viewingCustomDate&&today!==todayKey()){today=todayKey();if(!data[today])data[today]={};const d=document.getElementById("viewDate");if(d)d.value=today;render();drawWeeklyChart();renderTasks();}
+}
+function setProfile(profile){
+ activeProfile=profile==="ayurveda"?"ayurveda":"custom";HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;saveProfileState();
+ document.getElementById("profileSelect").value=activeProfile;
+ document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+ document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
+ document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
+}
+function initRoutineControls(){
+ const profile=document.getElementById("profileSelect"),date=document.getElementById("viewDate");profile.value=activeProfile;date.value=today;
+ document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");
+ document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
+ document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+ profile.addEventListener("change",()=>setProfile(profile.value));
+ date.addEventListener("change",()=>{if(!date.value)return;today=date.value;viewingCustomDate=today!==todayKey();if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();toast("Viewing "+prettyDate(today));});
+ document.getElementById("todayBtn").addEventListener("click",()=>{today=todayKey();viewingCustomDate=false;date.value=today;if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();});
+ document.getElementById("editRoutineBtn").addEventListener("click",()=>{
+  if(activeProfile!=="custom"){toast("Switch to Custom routine to edit your own schedule.");return;}
+  if(!CUSTOM_HABITS.length){toast("Add a habit to start your routine.");return;}
+  const menu=CUSTOM_HABITS.map((h,i)=>(i+1)+". "+h.title+" ("+h.time+")").join(" | ");
+  const choice=prompt("Enter the number of the habit to edit, or 0 to remove one. "+menu);if(choice===null)return;
+  const n=Number(choice);
+  if(n===0){const rem=prompt("Number of habit to remove: "+menu);if(rem===null)return;const ix=Number(rem)-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}if(!confirm("Remove "+CUSTOM_HABITS[ix].title+" from your custom routine?"))return;CUSTOM_HABITS.splice(ix,1);}
+  else{const ix=n-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}const h=CUSTOM_HABITS[ix];const title=prompt("Habit name:",h.title);if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}const sub=prompt("Description:",h.sub||"");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or After college):",h.time||"");if(time===null)return;CUSTOM_HABITS[ix]={...h,title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:time.trim().slice(0,40)};}
+  saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Custom routine saved.");
+ });
+ document.getElementById("addHabitBtn").addEventListener("click",()=>{
+  if(activeProfile!=="custom")return;const title=prompt("New habit name:");if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}
+  const sub=prompt("Short description:","A small promise to yourself");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or Evening):","Anytime");if(time===null)return;
+  CUSTOM_HABITS.push({id:"custom-"+Date.now().toString(36),title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:time.trim().slice(0,40),group:"Custom"});
+  saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Habit added to your custom routine.");
+ });
+ updateClock();setInterval(updateClock,1000);
+}
+
+initRoutineControls();
+render();drawWeeklyChart();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
