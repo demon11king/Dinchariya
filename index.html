@@ -840,11 +840,18 @@ if(window.supabase?.createClient){
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
   supabaseClient.auth.getSession().then(({data,error})=>{
-    if(error){setCloudStatus("Couldn't check your session. Your local data is still available.");return;}
+    if(error){activateLocalAccount(null);setAuthUI(null);setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");return;}
+    activateLocalAccount(data.session?.user||null);
     setAuthUI(data.session?.user||null);
     setCloudStatus(data.session?.user ? "Signed in. This account has separate local data. Guest data stays on this device and is not uploaded automatically." : "Sign in to enable manual cloud sync. Local mode still works.");
+  }).catch(()=>{
+    activateLocalAccount(null);setAuthUI(null);
+    setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");
   });
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    // Switch local storage scope on every sign-in/sign-out/account-change event.
+    // This callback only changes local app state; it does not issue another Supabase request.
+    activateLocalAccount(session?.user||null);
     setAuthUI(session?.user||null);
     if(session?.user)setCloudStatus("Signed in. Account-local data is isolated. Review the first-sync merge before choosing Sync now.");
     else setCloudStatus("Signed out. Guest-mode data remains available on this device; account data stays separate.");
