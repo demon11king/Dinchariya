@@ -196,3 +196,8 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Tombstone upsert correction (v39)
 - Task deletion sync now constructs the tombstone upsert with the authenticated `user_id` and the task columns required by the table instead of spreading a selected row that omitted `user_id`. This avoids a likely insert/upsert constraint failure when propagating deletion markers.
 - This is a static code correction; the actual Supabase request still requires browser/account end-to-end verification.
+
+
+## Scheduled-task sync preservation (v40)
+- Cloud task deserialization now retains `start_time` and `end_time` as local `startTime` and `endTime`. Previously, syncing a cloud-only scheduled task could drop its times from the local representation and write null times back to the cloud on the same sync.
+- Static syntax checks pass; real cross-device sync still needs browser verification.
