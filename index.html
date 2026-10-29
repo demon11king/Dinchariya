@@ -438,6 +438,7 @@ syncBtn.addEventListener("click",async()=>{
     summary.innerHTML='<span>Consistency graph</span><span class="fold-hint">Last 7 days</span>';
     graph.parentNode.insertBefore(details,graph);details.append(summary,graph);
   }
+  document.querySelectorAll(".top-nav a").forEach(link=>link.addEventListener("click",()=>{const target=document.querySelector(link.getAttribute("href"));const parent=target&&target.closest("details");if(parent)parent.open=true;}));
   const footer=document.querySelector(".footer");
   if(footer){
     const details=document.createElement("details");details.className="fold-panel backup-fold";
