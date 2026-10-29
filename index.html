@@ -618,12 +618,12 @@ document.getElementById("importFile").addEventListener("change",async e=>{
     const incoming=parsed.histories[profileName];
     if(incoming===undefined)continue;
     if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("Invalid profile history");
-    const key=profileHistoryKey(profileName),current=loadHistory(key);
+    const key=profileHistoryKey(profileName),current=loadHistoryForAccount(key);
     for(const [day,checks] of Object.entries(incoming))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
     writeLocal(key,JSON.stringify(current));
    }
   }else{
-   const key=profileHistoryKey(activeProfile),current=loadHistory(key);
+   const key=profileHistoryKey(activeProfile),current=loadHistoryForAccount(key);
    for(const [day,checks] of Object.entries(legacy))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
    writeLocal(key,JSON.stringify(current));
   }
