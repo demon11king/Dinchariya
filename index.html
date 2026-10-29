@@ -576,13 +576,16 @@ const week=document.getElementById("week");week.innerHTML="";for(let i=6;i>=0;i-
 let toastTimer;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 document.getElementById("resetToday").addEventListener("click",()=>{if(!confirm("Reset today's checklist? Your previous days will stay saved."))return;const previous={...(data[today]||{})};data[today]={};if(save())toast("Today's checklist has been reset.");else{data[today]=previous;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();}});
 document.getElementById("exportBtn").addEventListener("click",()=>{
- const histories={custom:loadHistory(profileHistoryKey("custom")),ayurveda:loadHistory(profileHistoryKey("ayurveda"))};
- histories[activeProfile]=JSON.parse(JSON.stringify(data));
- const routines={custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h}))};
- const backup={app:"Dinchariya",version:3,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t}))};
- const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- toast("Full backup exported: both profiles, routines, history, and tasks.");
+ try{
+  const readBackupHistory=profile=>{const raw=readLocal(profileHistoryKey(profile));if(raw===null)return {};const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid saved history");return parsed;};
+  const histories={custom:readBackupHistory("custom"),ayurveda:readBackupHistory("ayurveda")};
+  histories[activeProfile]=JSON.parse(JSON.stringify(data));
+  const routines={custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h}))};
+  const backup={app:"Dinchariya",version:3,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t}))};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Full backup exported: both profiles, routines, history, and tasks.");
+ }catch(error){toast("Backup export failed because saved data could not be read safely. Check storage access and try again.");}
 });
 document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
 document.getElementById("importFile").addEventListener("change",async e=>{
@@ -635,7 +638,8 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(!saveProfileState())throw Error("Could not persist imported routine settings");if(!save())throw Error("Could not persist imported history");drawWeeklyChart();renderTasks();
   toast("Backup imported. Profile histories, routines, and tasks have been restored.");
   }catch(importError){
-   for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value)}catch{}}
+   let rollbackFailed=false;
+   for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value)}catch{rollbackFailed=true}}
    data=memoryBefore.data;tasks=memoryBefore.tasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
    CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
    activeProfile=memoryBefore.profile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
@@ -648,7 +652,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
    render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
    throw importError;
   }
- }catch(err){toast("Could not import this backup. No partial changes were kept; check the backup and available device storage.");}
+ }catch(err){toast(rollbackFailed?"Import failed and device storage could not fully restore the previous backup. Do not clear browser data; export or copy any recoverable data, then reload and inspect it.":"Import failed. Previous saved data was restored; check the backup and available device storage.");}
  finally{e.target.value="";}
 });
 document.getElementById("installHelp").addEventListener("click",()=>toast("After the site is deployed, open it in Chrome, tap ⋮, then Add to Home screen or Install app."));
