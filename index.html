@@ -832,8 +832,11 @@ syncBtn.addEventListener("click",async()=>{
 
 /* Profile selector, date navigator, editable custom routine and live clock */
 function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS))}catch(e){toast("Could not save routine settings. Export a backup first.")}}
+let lastScheduleMinute="";
 function updateClock(){
  const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
+ const minuteKey=now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate()+"-"+now.getHours()+"-"+now.getMinutes();
+ if(minuteKey!==lastScheduleMinute){lastScheduleMinute=minuteKey;render();drawWeeklyChart();renderTasks();}
  el.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
  el.title=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  if(!viewingCustomDate&&today!==todayKey()){today=todayKey();if(!data[today])data[today]={};const d=document.getElementById("viewDate");if(d)d.value=today;render();drawWeeklyChart();renderTasks();}
