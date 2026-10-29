@@ -1028,12 +1028,17 @@ function updateClock(){
  if(!viewingCustomDate&&today!==todayKey()){today=todayKey();if(!data[today])data[today]={};const d=document.getElementById("viewDate");if(d)d.value=today;render();drawWeeklyChart();renderTasks();}
 }
 function setProfile(profile){
- try{writeLocal(profileHistoryKey(activeProfile),JSON.stringify(data));}catch{toast("Could not save the current profile history. Export a backup first.");return;}
- const previousProfile=activeProfile;
- activeProfile=profile==="ayurveda"?"ayurveda":"custom";
+ const previousProfile=activeProfile,previousData=data;
+ const nextProfile=profile==="ayurveda"?"ayurveda":"custom";
+ let nextData;
+ try{
+  writeLocal(profileHistoryKey(previousProfile),JSON.stringify(previousData));
+  nextData=loadHistoryForAccount(profileHistoryKey(nextProfile));
+ }catch{toast("Could not safely load the selected profile's saved progress. Your current profile was kept unchanged; check device storage and try again.");document.getElementById("profileSelect").value=previousProfile;return;}
+ if(!nextData[today])nextData[today]={};
+ activeProfile=nextProfile;data=nextData;
  HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
- if(!saveProfileState()){activeProfile=previousProfile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;document.getElementById("profileSelect").value=activeProfile;return;}
- data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
+ if(!saveProfileState()){activeProfile=previousProfile;data=previousData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;document.getElementById("profileSelect").value=activeProfile;return;}
  document.getElementById("profileSelect").value=activeProfile;
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
@@ -1123,12 +1128,13 @@ function initRoutineControls(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!routineModal.classList.contains("hidden"))closeRoutineEditor()});
  updateClock();setInterval(updateClock,1000);
  document.querySelectorAll("[data-welcome-profile]").forEach(button=>button.addEventListener("click",()=>{
-   const chosen=button.dataset.welcomeProfile,previousProfile=activeProfile;
-   try{writeLocal(profileHistoryKey(activeProfile),JSON.stringify(data));}catch{toast("Could not save the current profile history. Export a backup first.");return;}
-   activeProfile=chosen==="ayurveda"?"ayurveda":"custom";
-   data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
-   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
-   if(!saveProfileState()){activeProfile=previousProfile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;data=loadHistory(profileHistoryKey(activeProfile));profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
+   const chosen=button.dataset.welcomeProfile,previousProfile=activeProfile,previousData=data;
+   const nextProfile=chosen==="ayurveda"?"ayurveda":"custom";let nextData;
+   try{writeLocal(profileHistoryKey(previousProfile),JSON.stringify(previousData));nextData=loadHistoryForAccount(profileHistoryKey(nextProfile));}
+   catch{toast("Could not safely load the selected profile's saved progress. Your current profile was kept unchanged; check device storage and try again.");profile.value=previousProfile;return;}
+   if(!nextData[today])nextData[today]={};
+   activeProfile=nextProfile;data=nextData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+   if(!saveProfileState()){activeProfile=previousProfile;data=previousData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
    document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
    document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
    render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
