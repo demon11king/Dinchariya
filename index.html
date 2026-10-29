@@ -377,6 +377,26 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
 .control-note{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:#a8b398}
 @media(max-width:390px){.control-deck{padding:13px}.control-actions button{font-size:.7rem;padding:8px 9px}.live-clock{font-size:.88rem}}
 
+
+/* Profile onboarding and schedule inputs */
+.schedule-field{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:var(--muted)}
+.schedule-field input{width:100%;min-width:0;background:#0d131a;border:1px solid #303c49;border-radius:13px;padding:12px;color:var(--text);min-height:48px}
+.schedule-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:.76rem}
+.welcome-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#070907d9;backdrop-filter:blur(12px)}
+.welcome-overlay.hidden{display:none}
+.welcome-card{width:min(100%,490px);max-height:min(92dvh,760px);overflow:auto;background:linear-gradient(145deg,#1a2115,#10130d);border:1px solid #dfff8330;border-radius:28px;padding:clamp(22px,5vw,34px);box-shadow:0 28px 100px #0009}
+.welcome-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#dfff83;color:#202b08;font-size:1.5rem;font-weight:900;margin-bottom:18px}
+.welcome-card h2{font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.1;margin:8px 0 10px;letter-spacing:-.04em}
+.welcome-card>p:not(.control-kicker){color:var(--muted);margin:0 0 20px}
+.welcome-choice{display:grid;grid-template-columns:40px 1fr 18px;align-items:center;gap:12px;width:100%;text-align:left;padding:15px;margin-top:10px;background:#171d12;border:1px solid #ffffff18;border-radius:17px;color:var(--text);cursor:pointer}
+.welcome-choice:hover,.welcome-choice:focus-visible{border-color:#dfff83;outline:none;background:#202918}
+.welcome-emoji{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#35431b;color:#e8ffad;font-size:1.2rem}
+.welcome-choice strong,.welcome-choice small{display:block}
+.welcome-choice small{font-size:.8rem;line-height:1.45;color:var(--muted);margin-top:4px}
+.welcome-footnote{font-size:.72rem!important;margin:16px 0 0!important}
+.task-meta .schedule-badge{color:#e0ff7b}
+@media(max-width:390px){.welcome-card{padding:22px 17px;border-radius:23px}.task-form .schedule-field{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -418,6 +438,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
       <option>Study</option><option>College</option><option>Workout</option><option>Health</option><option>Personal</option><option>Other</option>
     </select>
     <input id="taskDue" type="date" aria-label="Task due date">
+    <label class="schedule-field"><span>Start time (optional)</span><input id="taskStart" type="time" aria-label="Task start time"></label>
+    <label class="schedule-field"><span>End time (optional)</span><input id="taskEnd" type="time" aria-label="Task end time"></label>
+    <p class="schedule-hint">Choose both times for a scheduled activity. Leave both blank for a flexible task.</p>
     <button type="submit" id="taskSubmit">＋ Add task</button>
   </form>
   <div class="task-tools"><span id="taskCount" class="task-count">0 tasks</span><div class="task-filters" role="group" aria-label="Filter tasks">
@@ -447,10 +470,15 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
   <a href="#week"><span class="dock-icon" aria-hidden="true">↗</span><span>Progress</span></a>
   <a href="#dataTools"><span class="dock-icon" aria-hidden="true">•••</span><span>More</span></a>
 </nav>
+<section id="welcomeOverlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+ <div class="welcome-card"><div class="welcome-mark">D</div><p class="control-kicker">START WITH YOUR RHYTHM</p><h2 id="welcomeTitle">Welcome to Dinchariya</h2><p>Choose a starting point. You can switch profiles later without losing either routine.</p>
+ <button type="button" class="welcome-choice" data-welcome-profile="ayurveda"><span class="welcome-emoji">✳</span><span><strong>Ayurveda Dinchariya</strong><small>A ready-made, editable routine inspired by traditional daily rhythms.</small></span><span>↗</span></button>
+ <button type="button" class="welcome-choice" data-welcome-profile="custom"><span class="welcome-emoji">＋</span><span><strong>Custom Dinchariya</strong><small>Start with an empty routine and create your own activities.</small></span><span>↗</span></button>
+ <p class="welcome-footnote">Ayurveda-inspired lifestyle ideas are general information, not medical advice.</p></div></section>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const HABITS=[
+const CUSTOM_DEFAULTS=[
 {id:"wake",title:"Wake up on time",sub:"Aim for a steady morning start",time:"7:00 AM",group:"Morning"},
 {id:"care",title:"Hygiene & skincare",sub:"Brush, wash face, get ready",time:"Morning",group:"Morning"},
 {id:"water",title:"Water & proper meals",sub:"Hydrate and eat enough to fuel your day",time:"All day",group:"Health"},
@@ -459,12 +487,31 @@ const HABITS=[
 {id:"reset",title:"Reset your space",sub:"Tidy up and prepare for tomorrow",time:"Evening",group:"Evening"},
 {id:"sleep",title:"Wind down & sleep",sub:"Reduce scrolling and protect your sleep",time:"Night",group:"Recovery"}
 ];
+const AYURVEDA_HABITS=[
+{id:"ayu-light",title:"Wake with natural morning light",sub:"Ease into the day at a consistent time",time:"6:30 AM",startTime:"06:30",endTime:"06:40",group:"Morning"},
+{id:"ayu-hydration",title:"Hydrate mindfully",sub:"Drink water according to your comfort and needs",time:"6:40 AM",startTime:"06:40",endTime:"06:45",group:"Morning"},
+{id:"ayu-care",title:"Personal care",sub:"Brush, wash, and get ready for the day",time:"6:45 AM",startTime:"06:45",endTime:"07:00",group:"Morning"},
+{id:"ayu-movement",title:"Gentle movement",sub:"Stretch or walk at a comfortable pace",time:"7:00 AM",startTime:"07:00",endTime:"07:20",group:"Movement"},
+{id:"ayu-breakfast",title:"Mindful breakfast",sub:"Eat a nourishing breakfast that suits you",time:"8:00 AM",startTime:"08:00",endTime:"08:25",group:"Meals"},
+{id:"ayu-focus",title:"Focused work or study",sub:"Choose one priority and work without distractions",time:"9:00 AM",startTime:"09:00",endTime:"10:00",group:"Focus"},
+{id:"ayu-winddown",title:"Evening wind-down",sub:"Reduce stimulation and prepare for rest",time:"9:30 PM",startTime:"21:30",endTime:"22:00",group:"Evening"}
+];
+const PROFILE_KEY="dinchariya-profile-v1";
+const CUSTOM_HABITS_KEY="dinchariya-custom-habits-v1";
 const KEY="dinchariya-tracker-v1";
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const shift=(key,n)=>{const [y,m,d]=key.split("-").map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")};
 const prettyDate=key=>new Date(key+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch{return {}}}
-let data=load();const today=todayKey();if(!data[today])data[today]={};let deferredInstall=null;
+let data=load();
+let today=todayKey();let viewingCustomDate=false;let deferredInstall=null;
+const savedProfile=localStorage.getItem(PROFILE_KEY);
+let activeProfile=savedProfile==="ayurveda"?"ayurveda":"custom";
+let CUSTOM_HABITS=[];
+try{const saved=JSON.parse(localStorage.getItem(CUSTOM_HABITS_KEY)||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
+if(!localStorage.getItem(CUSTOM_HABITS_KEY)&&Object.keys(data).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
+let HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+if(!data[today])data[today]={};
 const checkedCount=key=>HABITS.filter(h=>data[key]?.[h.id]===true).length;
 const pct=key=>Math.round(checkedCount(key)/HABITS.length*100);
 function streak(){let n=0,k=today;if(checkedCount(k)<5)k=shift(k,-1);while(checkedCount(k)>=5&&n<400){n++;k=shift(k,-1)}return n}
@@ -534,6 +581,7 @@ function renderTasks(){
     const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
     const meta=document.createElement("div");meta.className="task-meta";
     const cat=document.createElement("span");cat.className="task-tag";cat.textContent=t.category||"Personal";meta.append(cat);
+    if(t.startTime&&t.endTime){const schedule=document.createElement("span");schedule.className="schedule-badge";schedule.textContent="◷ "+t.startTime+"–"+t.endTime;meta.append(schedule)}
     if(t.due){
       const due=document.createElement("span");due.className="due-badge"+urgency;
       if(isOverdue)due.textContent="Overdue · "+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
@@ -550,12 +598,14 @@ function renderTasks(){
   });
 }
 function resetTaskForm(){editingTaskId=null;document.getElementById("taskForm").reset();document.getElementById("taskSubmit").textContent="＋ Add task";document.getElementById("taskTitle").focus()}
-function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskCategory").value=t.category||"Personal";document.getElementById("taskDue").value=t.due||"";document.getElementById("taskSubmit").textContent="Save changes";document.getElementById("taskTitle").focus();document.getElementById("taskForm").scrollIntoView({behavior:"smooth",block:"center"})}
+function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskCategory").value=t.category||"Personal";document.getElementById("taskDue").value=t.due||"";document.getElementById("taskStart").value=t.startTime||"";document.getElementById("taskEnd").value=t.endTime||"";document.getElementById("taskSubmit").textContent="Save changes";document.getElementById("taskTitle").focus();document.getElementById("taskForm").scrollIntoView({behavior:"smooth",block:"center"})}
 document.getElementById("taskForm").addEventListener("submit",e=>{
   e.preventDefault();const title=document.getElementById("taskTitle").value.trim();if(!title)return;
-  const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value;
-  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||"";t.updatedAt=Date.now()}toast("Task updated.")}
-  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",done:false,created:Date.now(),updatedAt:Date.now()});toast("Task added.")}
+  const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value,startTime=document.getElementById("taskStart").value,endTime=document.getElementById("taskEnd").value;
+ if((startTime&&!endTime)||(!startTime&&endTime)){toast("Choose both a start and end time, or leave both blank.");return;}
+ if(startTime&&endTime&&endTime<=startTime){toast("End time must be later than start time. Overnight tasks are not supported yet.");return;}
+  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||"";t.startTime=startTime||"";t.endTime=endTime||"";t.updatedAt=Date.now()}toast("Task updated.")}
+  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",startTime:startTime||"",endTime:endTime||"",done:false,created:Date.now(),updatedAt:Date.now()});toast("Task added.")}
   saveTasks();resetTaskForm();
 });
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
@@ -679,7 +729,7 @@ function mergeHabitHistory(remoteRows){
 }
 function localTaskToCloud(t,userId){
   return {id:String(t.id),user_id:userId,title:String(t.title).trim().slice(0,120),category:String(t.category||"Personal").slice(0,40),
-    due_date:t.due||null,is_done:!!t.done,created_at:new Date(Number(t.created)||Date.now()).toISOString(),
+    due_date:t.due||null,start_time:t.startTime||null,end_time:t.endTime||null,is_done:!!t.done,created_at:new Date(Number(t.created)||Date.now()).toISOString(),
     updated_at:new Date(Number(t.updatedAt)||Number(t.created)||Date.now()).toISOString(),
     completed_at:t.completedAt||null,deleted_at:null,schema_version:1};
 }
@@ -790,10 +840,11 @@ function setProfile(profile){
  activeProfile=profile==="ayurveda"?"ayurveda":"custom";HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;saveProfileState();
  document.getElementById("profileSelect").value=activeProfile;
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
- document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
+ document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
  document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
 }
 function initRoutineControls(){
+ try{const edited=JSON.parse(localStorage.getItem("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
  const profile=document.getElementById("profileSelect"),date=document.getElementById("viewDate");profile.value=activeProfile;date.value=today;
  document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
@@ -802,14 +853,15 @@ function initRoutineControls(){
  date.addEventListener("change",()=>{if(!date.value)return;today=date.value;viewingCustomDate=today!==todayKey();if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();toast("Viewing "+prettyDate(today));});
  document.getElementById("todayBtn").addEventListener("click",()=>{today=todayKey();viewingCustomDate=false;date.value=today;if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();});
  document.getElementById("editRoutineBtn").addEventListener("click",()=>{
-  if(activeProfile!=="custom"){toast("Switch to Custom routine to edit your own schedule.");return;}
-  if(!CUSTOM_HABITS.length){toast("Add a habit to start your routine.");return;}
-  const menu=CUSTOM_HABITS.map((h,i)=>(i+1)+". "+h.title+" ("+h.time+")").join(" | ");
+  const editingAyurveda=activeProfile==="ayurveda";const list=editingAyurveda?AYURVEDA_HABITS:CUSTOM_HABITS;
+  if(!list.length){toast("Add a habit to start your routine.");return;}
+  const menu=list.map((h,i)=>(i+1)+". "+h.title+" ("+h.time+")").join(" | ");
   const choice=prompt("Enter the number of the habit to edit, or 0 to remove one. "+menu);if(choice===null)return;
   const n=Number(choice);
-  if(n===0){const rem=prompt("Number of habit to remove: "+menu);if(rem===null)return;const ix=Number(rem)-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}if(!confirm("Remove "+CUSTOM_HABITS[ix].title+" from your custom routine?"))return;CUSTOM_HABITS.splice(ix,1);}
-  else{const ix=n-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}const h=CUSTOM_HABITS[ix];const title=prompt("Habit name:",h.title);if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}const sub=prompt("Description:",h.sub||"");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or After college):",h.time||"");if(time===null)return;CUSTOM_HABITS[ix]={...h,title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:time.trim().slice(0,40)};}
-  saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Custom routine saved.");
+  if(n===0){const rem=prompt("Number of activity to remove: "+menu);if(rem===null)return;const ix=Number(rem)-1;if(!Number.isInteger(ix)||ix<0||ix>=list.length){toast("Invalid activity number.");return;}if(!confirm("Remove "+list[ix].title+" from this routine?"))return;list.splice(ix,1);}
+  else{const ix=n-1;if(!Number.isInteger(ix)||ix<0||ix>=list.length){toast("Invalid activity number.");return;}const h=list[ix];const title=prompt("Habit name:",h.title);if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}const sub=prompt("Description:",h.sub||"");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or After college):",h.time||"");if(time===null)return;const timeValue=time.trim().slice(0,40);list[ix]={...h,title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:timeValue};}
+  if(editingAyurveda){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));}catch{toast("Could not save the Ayurveda routine.");return;}}else{saveProfileState();}
+  HABITS=editingAyurveda?AYURVEDA_HABITS:CUSTOM_HABITS;render();drawWeeklyChart();toast("Routine saved.");
  });
  document.getElementById("addHabitBtn").addEventListener("click",()=>{
   if(activeProfile!=="custom")return;const title=prompt("New habit name:");if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}
@@ -818,6 +870,15 @@ function initRoutineControls(){
   saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Habit added to your custom routine.");
  });
  updateClock();setInterval(updateClock,1000);
+ document.querySelectorAll("[data-welcome-profile]").forEach(button=>button.addEventListener("click",()=>{
+   const chosen=button.dataset.welcomeProfile;
+   if(chosen==="ayurveda"){activeProfile="ayurveda";HABITS=AYURVEDA_HABITS;}else{activeProfile="custom";HABITS=CUSTOM_HABITS;}
+   saveProfileState();profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
+   document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+   document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+   render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
+ }));
+ if(!savedProfile){document.getElementById("welcomeOverlay").classList.remove("hidden");}
 }
 
 initRoutineControls();
