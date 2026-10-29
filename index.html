@@ -155,7 +155,7 @@ function renderTasks(){
   if(!visible.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent=tasks.length?"No tasks in this filter.":"Add your first task above. You can edit, complete, or delete it anytime.";host.append(empty);return}
   visible.forEach(t=>{
     const row=document.createElement("div");row.className="task-item"+(t.done?" done":"");
-    const check=document.createElement("input");check.type="checkbox";check.className="task-check";check.checked=!!t.done;check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{t.done=check.checked;t.completedAt=t.done?todayKey():null;saveTasks()});
+    const check=document.createElement("input");check.type="checkbox";check.className="task-check";check.checked=!!t.done;check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{t.done=check.checked;t.completedAt=t.done?todayKey():null;t.updatedAt=Date.now();saveTasks()});
     const main=document.createElement("div");main.className="task-main";
     const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
     const meta=document.createElement("div");meta.className="task-meta";
@@ -173,8 +173,8 @@ function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editing
 document.getElementById("taskForm").addEventListener("submit",e=>{
   e.preventDefault();const title=document.getElementById("taskTitle").value.trim();if(!title)return;
   const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value;
-  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||""}toast("Task updated.")}
-  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",done:false,created:Date.now()});toast("Task added.")}
+  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||"";t.updatedAt=Date.now()}toast("Task updated.")}
+  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",done:false,created:Date.now(),updatedAt:Date.now()});toast("Task added.")}
   saveTasks();resetTaskForm();
 });
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
