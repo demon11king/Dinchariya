@@ -118,3 +118,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Reset Today now reports success only when the local persistence call succeeds. If persistence fails, the previous day checklist is restored in memory and the dashboard/weekly graph/next-step guidance are refreshed.
 - Service-worker cache advanced to `dinchariya-v27`.
 - Static source checks only; quota/denied-storage behavior still needs browser testing.
+
+
+## Task persistence feedback — 2026-10-29
+- Task add/edit now resets the form and reports success only when `saveTasks()` succeeds. On a failed write, the persisted task snapshot is restored and the form remains available for retry.
+- Task deletion now reports success only after persistence succeeds, and only then resets an editor for the deleted task.
+- Service-worker cache advanced to `dinchariya-v28`.
+- Static source checks only; storage-failure behavior still needs browser testing.
