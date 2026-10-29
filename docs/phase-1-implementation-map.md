@@ -150,14 +150,14 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Strict account data loading — 2026-10-29
 - Account switching now uses strict loaders for profile history, custom routines, Ayurveda routine overrides, and tasks. Malformed JSON, invalid top-level shapes, or storage read failures throw into the existing fail-closed account-switch handler instead of being silently converted to empty data.
 - Normal task loading retains its tolerant behavior outside account switching; strict mode is enabled only while activating a new account scope.
-- Service-worker cache advanced to `dinchariya-v35`.
+- Service-worker cache advanced to `dinchariya-v36`.
 - Static checks only; real browser account A/B switching and malformed-storage tests remain outstanding.
 
 
 ## Follow-up reliability fix (v33)
 
 - Habit-save failures now attempt a strict read of the persisted history before restoring it. If that read also fails, the app preserves the current in-memory history and clearly warns that the change may not be saved instead of silently replacing progress with an empty object.
-- Service-worker cache version: dinchariya-v35.
+- Service-worker cache version: dinchariya-v36.
 - Validation remains static; browser/account lifecycle and storage-failure scenarios still require manual or automated browser testing.
 
 
@@ -165,11 +165,17 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 
 - Normal profile switching and first-run profile selection now load the destination profile history strictly before changing the active profile. If the saved history is unreadable or malformed, the app keeps the current profile and its in-memory progress instead of silently treating the destination as empty.
 - If profile settings cannot be persisted after switching, the previous profile and its in-memory history are restored.
-- Service-worker cache version: dinchariya-v35.
+- Service-worker cache version: dinchariya-v36.
 - Static syntax and structural checks only; manual browser testing remains outstanding.
 
 
 ## Latest persistence hardening (v35)
 - Backup import now reads existing profile histories strictly before merging. Corrupt or unreadable stored history aborts the import instead of being treated as empty and overwritten; the existing import rollback path handles the failure.
-- The service-worker cache is `dinchariya-v35` so clients fetch the updated import logic.
+- The service-worker cache is `dinchariya-v36` so clients fetch the updated import logic.
 - Static source checks are not a substitute for browser tests. Backup round-trip, storage-denial rollback, account switching, and startup recovery remain release gates.
+
+
+## Persistence and sync correctness follow-up (v36)
+- Cloud habit merge now preserves an explicit local `false` value instead of OR-ing it with a stale remote `true`; remote values are used only when the local habit key is absent.
+- Startup now flags malformed custom routine data, and account-load failures clear the active scope marker so a subsequent auth event can retry loading rather than being ignored as the same scope.
+- Supabase schema inspection confirmed `dinchariya_tasks.deleted_at` already exists. Task deletion tombstones remain a sync correctness item; no schema migration was applied in this pass.
