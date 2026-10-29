@@ -11,6 +11,42 @@
 <style>
 :root{color-scheme:dark;--bg:#101a17;--panel:#192521;--panel2:#202f29;--text:#edf5ef;--muted:#a5b8ac;--line:#304239;--accent:#b6e3a1;--accentText:#172419;--gold:#f0cb83;--danger:#ffb4a9}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20362c 0%,var(--bg) 48%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.app{width:min(100%,760px);margin:auto;padding:24px 17px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:10px}.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:22px}.eyebrow{color:var(--muted);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}.brand h1{font-size:1.15rem;margin:0;letter-spacing:-.03em}.top button,.small-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:12px;font-size:.85rem}.hero{border:1px solid #385044;background:linear-gradient(135deg,#253b30,#192720 75%);border-radius:24px;padding:23px;margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:160px;height:160px;border:1px solid #ffffff12;border-radius:50%;right:-58px;top:-56px;box-shadow:0 0 0 24px #ffffff06,0 0 0 48px #ffffff04;pointer-events:none}.date{color:var(--muted);font-size:.9rem}.hero h2{font-size:clamp(1.65rem,6vw,2.25rem);line-height:1.12;letter-spacing:-.055em;margin:8px 0 9px;max-width:420px}.hero p{color:#c0d0c5;margin:0 0 20px;max-width:440px}.progress-row{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;margin-bottom:8px}.progress-row strong{color:var(--accent)}.bar{height:9px;background:#0e1813;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 22px}.stat{background:#18231e;border:1px solid var(--line);border-radius:17px;padding:13px}.stat .value{font-size:1.45rem;font-weight:750;letter-spacing:-.04em}.stat .label{color:var(--muted);font-size:.75rem}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:22px 2px 11px}.section-head h3{font-size:1.1rem;margin:0;letter-spacing:-.025em}.section-head p{font-size:.8rem;color:var(--muted);margin:2px 0 0}.habits{display:grid;gap:9px}.habit{display:flex;align-items:center;gap:13px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:17px;transition:background .2s,border-color .2s}.habit.done{background:#203128;border-color:#48664f}.check{flex:0 0 27px;width:27px;height:27px;appearance:none;border:1.5px solid #708579;border-radius:9px;background:#101a17;display:grid;place-items:center;margin:0}.check:checked{background:var(--accent);border-color:var(--accent)}.check:checked:after{content:"✓";font-weight:900;color:var(--accentText);font-size:17px}.habit-copy{flex:1;min-width:0}.habit-title{font-weight:650}.habit-sub{font-size:.8rem;color:var(--muted)}.habit.done .habit-title{color:#c8e7be}.habit-time{color:var(--muted);font-size:.75rem;white-space:nowrap}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:var(--panel);border:1px solid var(--line);border-radius:13px;text-align:center;padding:10px 2px}.day .dow{font-size:.68rem;color:var(--muted)}.day .dot{margin:7px auto 4px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#26362e;font-size:.75rem;font-weight:700}.day.complete .dot{background:var(--accent);color:var(--accentText)}.day.today{border-color:var(--accent)}.day .pct{font-size:.66rem;color:var(--muted)}.footer{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}.footer button{flex:1;min-width:125px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);padding:11px}.footer .primary{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:700}.note{font-size:.76rem;color:var(--muted);text-align:center;margin:17px 0 0}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--accent);color:var(--accentText);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.empty{color:var(--muted);font-size:.85rem;padding:14px}.hidden{display:none!important}@media(min-width:600px){.app{padding-top:32px}.hero{padding:29px}.habits{grid-template-columns:1fr 1fr}.habit{align-items:flex-start}.habit-time{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Added in the task-and-insights upgrade */
+.insights{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:20px}
+.chart{height:170px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:12px 2px 0}
+.chart-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0}
+.chart-value{font-size:.68rem;color:var(--muted)}
+.chart-track{height:115px;width:min(100%,34px);background:#101a17;border-radius:8px;display:flex;align-items:end;overflow:hidden}
+.chart-bar{width:100%;min-height:3px;background:var(--accent);border-radius:7px 7px 3px 3px;transition:height .2s}
+.chart-label{font-size:.68rem;color:var(--muted)}
+.task-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:20px 0}
+.task-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.task-form input,.task-form select{width:100%;min-width:0;background:#101a17;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+.task-form input:first-child{grid-column:1/-1}
+.task-form button{grid-column:1/-1;border:0;border-radius:11px;padding:11px;background:var(--accent);color:var(--accentText);font-weight:750}
+.task-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+.task-filters{display:flex;gap:6px;flex-wrap:wrap}
+.task-filters button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);padding:7px 10px;font-size:.8rem}
+.task-filters button.active{background:var(--panel2);border-color:var(--accent);color:var(--text)}
+.task-count{font-size:.8rem;color:var(--muted)}
+.task-list{display:grid;gap:8px}
+.task-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);background:#14201a;border-radius:13px;padding:12px}
+.task-item.done{opacity:.7}
+.task-item.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-check{appearance:none;flex:0 0 23px;width:23px;height:23px;border:1px solid #71877a;border-radius:7px;background:#101a17;margin:1px 0 0;display:grid;place-items:center}
+.task-check:checked{background:var(--accent);border-color:var(--accent)}
+.task-check:checked:after{content:"✓";color:var(--accentText);font-weight:900}
+.task-main{flex:1;min-width:0}
+.task-name{font-weight:650;overflow-wrap:anywhere}
+.task-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;font-size:.72rem;color:var(--muted)}
+.task-tag{background:var(--panel2);border-radius:6px;padding:2px 6px}
+.task-actions{display:flex;gap:5px}
+.task-actions button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:5px 7px;font-size:.75rem}
+.task-actions .delete-task{color:var(--danger)}
+.task-empty{padding:17px;text-align:center;color:var(--muted);font-size:.86rem;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:380px){.task-form{grid-template-columns:1fr}.task-form input:first-child,.task-form button{grid-column:auto}.chart{gap:4px}.chart-track{width:25px}}
+
 </style>
 </head>
 <body>
@@ -21,6 +57,27 @@
 <div class="section-head"><div><h3>Today's checklist</h3><p>Tick each habit as you complete it.</p></div><button class="small-btn" id="resetToday" type="button">Reset day</button></div>
 <section id="habits" class="habits" aria-label="Daily habits"></section>
 <div class="section-head"><div><h3>Your last 7 days</h3><p>Consistency is built one day at a time.</p></div></div><section id="week" class="week" aria-label="Weekly history"></section>
+
+<section class="insights" aria-labelledby="chartTitle">
+  <div class="section-head" style="margin-top:0"><div><h3 id="chartTitle">Consistency graph</h3><p>Your daily habit completion over the last 7 days.</p></div></div>
+  <div id="completionChart" class="chart" role="img" aria-label="Bar chart of daily habit completion"></div>
+</section>
+<section class="task-panel" aria-labelledby="tasksTitle">
+  <div class="section-head" style="margin-top:0"><div><h3 id="tasksTitle">My tasks</h3><p>Add and manage the things you need to get done.</p></div></div>
+  <form id="taskForm" class="task-form">
+    <input id="taskTitle" maxlength="120" placeholder="What do you need to do?" aria-label="Task title" required>
+    <select id="taskCategory" aria-label="Task category">
+      <option>Study</option><option>College</option><option>Workout</option><option>Health</option><option>Personal</option><option>Other</option>
+    </select>
+    <input id="taskDue" type="date" aria-label="Task due date">
+    <button type="submit" id="taskSubmit">＋ Add task</button>
+  </form>
+  <div class="task-tools"><span id="taskCount" class="task-count">0 tasks</span><div class="task-filters" role="group" aria-label="Filter tasks">
+    <button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="open">To do</button><button type="button" data-filter="done">Completed</button>
+  </div></div>
+  <div id="taskList" class="task-list"></div>
+</section>
+
 <div class="footer"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
 </main><div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -56,6 +113,62 @@ document.getElementById("importFile").addEventListener("change",async e=>{const 
 document.getElementById("installHelp").addEventListener("click",()=>toast("After the site is deployed, open it in Chrome, tap ⋮, then Add to Home screen or Install app."));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installBtn").classList.remove("hidden")});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredInstall){toast("Open your browser menu and choose Install app.");return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById("installBtn").classList.add("hidden")});
+drawWeeklyChart();
+
+/* Weekly graph */
+function drawWeeklyChart(){
+  const host=document.getElementById("completionChart");if(!host)return;host.innerHTML="";
+  for(let i=6;i>=0;i--){
+    const key=shift(today,-i),count=checkedCount(key),percent=pct(key);
+    const col=document.createElement("div");col.className="chart-col";
+    const value=document.createElement("div");value.className="chart-value";value.textContent=percent+"%";
+    const track=document.createElement("div");track.className="chart-track";track.title=prettyDate(key)+": "+count+" of "+HABITS.length+" habits";
+    const bar=document.createElement("div");bar.className="chart-bar";bar.style.height=Math.max(percent,2)+"%";track.append(bar);
+    const label=document.createElement("div");label.className="chart-label";label.textContent=new Date(key+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});
+    col.append(value,track,label);host.append(col);
+  }
+}
+/* Task manager: saved locally on this device */
+const TASK_KEY="dinchariya-tasks-v1";
+let tasks=[],taskFilter="all",editingTaskId=null;
+function loadTasks(){
+  try{const parsed=JSON.parse(localStorage.getItem(TASK_KEY)||"[]");tasks=Array.isArray(parsed)?parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"):[]}catch{tasks=[]}
+}
+function saveTasks(){try{localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}catch{toast("Couldn't save tasks. Export your habit backup and free browser storage.")}renderTasks()}
+function renderTasks(){
+  const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
+  const open=tasks.filter(t=>!t.done).length,done=tasks.length-open;
+  document.getElementById("taskCount").textContent=tasks.length+" tasks · "+open+" to do · "+done+" completed";
+  document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===taskFilter);b.setAttribute("aria-pressed",String(b.dataset.filter===taskFilter))});
+  const visible=tasks.filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done)).sort((a,b)=>(a.done-b.done)||((a.due||"9999").localeCompare(b.due||"9999"))||((b.created||0)-(a.created||0)));
+  if(!visible.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent=tasks.length?"No tasks in this filter.":"Add your first task above. You can edit, complete, or delete it anytime.";host.append(empty);return}
+  visible.forEach(t=>{
+    const row=document.createElement("div");row.className="task-item"+(t.done?" done":"");
+    const check=document.createElement("input");check.type="checkbox";check.className="task-check";check.checked=!!t.done;check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{t.done=check.checked;t.completedAt=t.done?todayKey():null;saveTasks()});
+    const main=document.createElement("div");main.className="task-main";
+    const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
+    const meta=document.createElement("div");meta.className="task-meta";
+    const cat=document.createElement("span");cat.className="task-tag";cat.textContent=t.category||"Personal";meta.append(cat);
+    if(t.due){const due=document.createElement("span");due.textContent=(t.due<todayKey()&&!t.done?"Overdue · ":"Due · ")+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});meta.append(due)}
+    main.append(name,meta);
+    const actions=document.createElement("div");actions.className="task-actions";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.setAttribute("aria-label","Edit task "+t.title);edit.addEventListener("click",()=>startEditTask(t.id));
+    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?')){tasks=tasks.filter(x=>x.id!==t.id);if(editingTaskId===t.id)resetTaskForm();saveTasks()}});
+    actions.append(edit,del);row.append(check,main,actions);host.append(row);
+  });
+}
+function resetTaskForm(){editingTaskId=null;document.getElementById("taskForm").reset();document.getElementById("taskSubmit").textContent="＋ Add task";document.getElementById("taskTitle").focus()}
+function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskCategory").value=t.category||"Personal";document.getElementById("taskDue").value=t.due||"";document.getElementById("taskSubmit").textContent="Save changes";document.getElementById("taskTitle").focus();document.getElementById("taskForm").scrollIntoView({behavior:"smooth",block:"center"})}
+document.getElementById("taskForm").addEventListener("submit",e=>{
+  e.preventDefault();const title=document.getElementById("taskTitle").value.trim();if(!title)return;
+  const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value;
+  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||""}toast("Task updated.")}
+  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",done:false,created:Date.now()});toast("Task added.")}
+  saveTasks();resetTaskForm();
+});
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
+loadTasks();renderTasks();
+
 render();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
