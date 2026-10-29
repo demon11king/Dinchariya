@@ -34,6 +34,18 @@
 .task-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);background:#101b20;border-radius:15px;padding:14px;transition:border-color .18s,background .18s}.task-item:hover{border-color:#456b6d}
 .task-item.done{opacity:.7}
 .task-item.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-item.overdue{border-color:#a94f55;background:linear-gradient(110deg,#301b21,#15171d)}
+.task-item.due-today{border-color:#a77a3b;background:linear-gradient(110deg,#30271b,#15191e)}
+.task-item.due-soon{border-color:#557c70}
+.task-meta .due-badge{font-weight:750;letter-spacing:.01em}
+.task-meta .due-badge.overdue{color:#ffaaa6;background:#4a242b}
+.task-meta .due-badge.due-today{color:#f6d38b;background:#46351e}
+.task-meta .due-badge.due-soon{color:#a7f3d0;background:#1d3830}
+.task-summary{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.task-summary span{font-size:.72rem;padding:5px 9px;border:1px solid #ffffff12;border-radius:999px;background:#111820;color:var(--muted)}
+.task-summary .summary-overdue{color:#ffaaa6;border-color:#a94f5555}
+.task-summary .summary-today{color:#f6d38b;border-color:#a77a3b55}
+
 .task-check{appearance:none;flex:0 0 23px;width:23px;height:23px;border:1px solid #71877a;border-radius:7px;background:#101a17;margin:1px 0 0;display:grid;place-items:center}
 .task-check:checked{background:var(--accent);border-color:var(--accent)}
 .task-check:checked:after{content:"✓";color:var(--accentText);font-weight:900}
@@ -290,19 +302,42 @@ function loadTasks(){
 function saveTasks(){try{localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}catch{toast("Couldn't save tasks. Export your habit backup and free browser storage.")}renderTasks()}
 function renderTasks(){
   const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
-  const open=tasks.filter(t=>!t.done).length,done=tasks.length-open;
-  document.getElementById("taskCount").textContent=tasks.length+" tasks · "+open+" to do · "+done+" completed";
+  const openTasks=tasks.filter(t=>!t.done),done=tasks.length-openTasks.length;
+  const overdue=openTasks.filter(t=>t.due&&t.due<todayKey()).length;
+  const dueToday=openTasks.filter(t=>t.due===todayKey()).length;
+  document.getElementById("taskCount").textContent=tasks.length+" tasks · "+openTasks.length+" to do · "+done+" completed";
   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===taskFilter);b.setAttribute("aria-pressed",String(b.dataset.filter===taskFilter))});
-  const visible=tasks.filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done)).sort((a,b)=>(a.done-b.done)||((a.due||"9999").localeCompare(b.due||"9999"))||((b.created||0)-(a.created||0)));
+  const summary=document.createElement("div");summary.className="task-summary";summary.setAttribute("aria-label","Task deadlines");
+  const openSummary=document.createElement("span");openSummary.textContent=openTasks.length+" remaining";summary.append(openSummary);
+  if(overdue){const chip=document.createElement("span");chip.className="summary-overdue";chip.textContent=overdue+" overdue";summary.append(chip)}
+  if(dueToday){const chip=document.createElement("span");chip.className="summary-today";chip.textContent=dueToday+" due today";summary.append(chip)}
+  host.append(summary);
+  const visible=tasks.filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done)).sort((a,b)=>{
+    if(!!a.done!==!!b.done)return Number(a.done)-Number(b.done);
+    const rank=t=>{if(t.done)return 4;if(!t.due)return 3;if(t.due<todayKey())return 0;if(t.due===todayKey())return 1;return 2};
+    return rank(a)-rank(b)||((a.due||"9999").localeCompare(b.due||"9999"))||((b.created||0)-(a.created||0));
+  });
   if(!visible.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent=tasks.length?"No tasks in this filter.":"Add your first task above. You can edit, complete, or delete it anytime.";host.append(empty);return}
   visible.forEach(t=>{
-    const row=document.createElement("div");row.className="task-item"+(t.done?" done":"");
+    const isOverdue=!t.done&&!!t.due&&t.due<todayKey();
+    const isToday=!t.done&&!!t.due&&t.due===todayKey();
+    const daysAway=t.due?Math.round((new Date(t.due+"T12:00:00")-new Date(todayKey()+"T12:00:00"))/86400000):null;
+    const isSoon=!t.done&&!isOverdue&&!isToday&&daysAway!==null&&daysAway>0&&daysAway<=3;
+    const urgency=isOverdue?" overdue":isToday?" due-today":isSoon?" due-soon":"";
+    const row=document.createElement("div");row.className="task-item"+(t.done?" done":"")+urgency;
     const check=document.createElement("input");check.type="checkbox";check.className="task-check";check.checked=!!t.done;check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{t.done=check.checked;t.completedAt=t.done?todayKey():null;t.updatedAt=Date.now();saveTasks()});
     const main=document.createElement("div");main.className="task-main";
     const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
     const meta=document.createElement("div");meta.className="task-meta";
     const cat=document.createElement("span");cat.className="task-tag";cat.textContent=t.category||"Personal";meta.append(cat);
-    if(t.due){const due=document.createElement("span");due.textContent=(t.due<todayKey()&&!t.done?"Overdue · ":"Due · ")+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});meta.append(due)}
+    if(t.due){
+      const due=document.createElement("span");due.className="due-badge"+urgency;
+      if(isOverdue)due.textContent="Overdue · "+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
+      else if(isToday)due.textContent="Due today";
+      else if(!t.done&&daysAway===1)due.textContent="Tomorrow";
+      else due.textContent=(t.done?"Due · ":"")+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
+      meta.append(due);
+    }
     main.append(name,meta);
     const actions=document.createElement("div");actions.className="task-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.setAttribute("aria-label","Edit task "+t.title);edit.addEventListener("click",()=>startEditTask(t.id));
