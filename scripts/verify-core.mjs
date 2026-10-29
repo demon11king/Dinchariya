@@ -33,7 +33,9 @@ const required = [
   ["scheduled task cloud mapping", /startTime:\s*t\.start_time/],
   ["profile-aware cloud conflict target", /onConflict:\s*["']user_id,profile,day["']/],
   ["bounded backup imports", /5\s*\*\s*1024\s*\*\s*1024/],
-  ["backup tombstone export", /deletedTasks/]
+  ["backup tombstone export", /deletedTasks/],
+  ["sync account/profile guard", /assertSyncIdentity/],
+  ["sync rollback is account-scoped", /const sameAccount=!!currentUser/]
 ];
 for (const [label, pattern] of required) {
   assert.match(html, pattern, `Missing core regression guard: ${label}`);
