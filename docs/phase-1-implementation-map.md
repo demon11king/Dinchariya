@@ -98,3 +98,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Hardened edit/delete of the Ayurveda routine: if local storage rejects a write, the in-memory routine now rolls back to its prior version instead of leaving unsaved edits visible.
 - Hardened Restore Ayurveda Template: the routine is reverted only when removing the saved override succeeds; on failure it restores the prior in-memory version and attempts to preserve the previous saved override.
 - Service-worker cache bumped to v24. Source-level syntax and behavior checks are required; actual quota/security exceptions still need browser testing.
+
+
+## Routine settings storage-read guards — 2026-10-29
+- `saveProfileState()` now catches failures while reading the previous profile/routine snapshot before attempting writes. A read failure reports an error and returns `false` without mutating saved settings.
+- Restoring the Ayurveda template now catches a storage-read failure before changing the in-memory routine, avoiding an uncaught exception and leaving the current routine untouched.
+- Service-worker cache advanced to `dinchariya-v25` so clients refresh the updated app shell.
+- Verified at source level only; browser storage-failure injection and end-to-end profile switching still require browser testing.
