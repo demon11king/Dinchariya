@@ -582,7 +582,7 @@ function renderTasks(){
     const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
     const meta=document.createElement("div");meta.className="task-meta";
     const cat=document.createElement("span");cat.className="task-tag";cat.textContent=t.category||"Personal";meta.append(cat);
-    if(t.startTime&&t.endTime){const schedule=document.createElement("span");schedule.className="schedule-badge";const now=new Date(),current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");let state="Scheduled";if(!t.done&&t.due===todayKey()){if(current<t.startTime)state="Upcoming";else if(current<t.endTime)state="In progress";else state="Overdue";}schedule.textContent="◷ "+t.startTime+"–"+t.endTime+" · "+(t.done?"Completed":state);meta.append(schedule)}
+    if(t.startTime&&t.endTime){const schedule=document.createElement("span");schedule.className="schedule-badge";const now=new Date(),current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");let state="Scheduled";if(!t.done&&t.due<todayKey())state="Overdue";else if(!t.done&&t.due===todayKey()){if(current<t.startTime)state="Upcoming";else if(current<t.endTime)state="In progress";else state="Overdue";}else if(!t.done&&t.due>todayKey())state="Upcoming";schedule.textContent="◷ "+t.startTime+"–"+t.endTime+" · "+(t.done?"Completed":state);meta.append(schedule)}
     if(t.due){
       const due=document.createElement("span");due.className="due-badge"+urgency;
       if(isOverdue)due.textContent="Overdue · "+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
@@ -748,7 +748,7 @@ syncBtn.addEventListener("click",async()=>{
     setCloudStatus("Checking your cloud records…");
     const [habitResult,taskResult]=await Promise.all([
       supabaseClient.from("dinchariya_habit_days").select("day,habits,schema_version,updated_at").eq("user_id",currentUser.id),
-      supabaseClient.from("dinchariya_tasks").select("id,title,category,due_date,is_done,created_at,updated_at,completed_at,deleted_at,schema_version").eq("user_id",currentUser.id)
+      supabaseClient.from("dinchariya_tasks").select("id,title,category,due_date,start_time,end_time,is_done,created_at,updated_at,completed_at,deleted_at,schema_version").eq("user_id",currentUser.id)
     ]);
     if(habitResult.error)throw habitResult.error;
     if(taskResult.error)throw taskResult.error;
@@ -848,7 +848,7 @@ function setProfile(profile){
 function initRoutineControls(){
  try{const edited=JSON.parse(localStorage.getItem("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
  const profile=document.getElementById("profileSelect"),date=document.getElementById("viewDate");profile.value=activeProfile;date.value=today;
- document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");
+ document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
  profile.addEventListener("change",()=>setProfile(profile.value));
