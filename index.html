@@ -588,7 +588,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   const hasHistories=parsed.histories!==undefined;
   if(hasHistories&&(!parsed.histories||typeof parsed.histories!=="object"||Array.isArray(parsed.histories)))throw Error("Invalid histories");
   if(parsed.tasks!==undefined&&(!Array.isArray(parsed.tasks)||parsed.tasks.length>10000))throw Error("Invalid tasks");
-  const validDate=day=>typeof day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+"T00:00:00Z"));
+  const validDate=day=>{if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;const parsedDate=new Date(day+"T00:00:00Z");return !Number.isNaN(parsedDate.getTime())&&parsedDate.toISOString().slice(0,10)===day;};
   const validateHistory=history=>{if(!history||typeof history!=="object"||Array.isArray(history)||Object.keys(history).length>5000)throw Error("Invalid history");for(const [day,checks] of Object.entries(history)){if(!validDate(day)||!checks||typeof checks!=="object"||Array.isArray(checks)||Object.keys(checks).length>200)throw Error("Invalid history entry");for(const value of Object.values(checks))if(typeof value!=="boolean")throw Error("Invalid habit value");}};
   const validateRoutine=list=>{if(!Array.isArray(list)||list.length>200)throw Error("Invalid routine");const ids=new Set();for(const h of list){if(!h||typeof h!=="object"||typeof h.id!=="string"||!h.id.trim()||h.id.length>100||typeof h.title!=="string"||!h.title.trim()||h.title.length>80)throw Error("Invalid routine item");if(ids.has(h.id))throw Error("Duplicate routine ID");ids.add(h.id);for(const k of ["sub","time","startTime","endTime","group"])if(h[k]!==undefined&&typeof h[k]!=="string")throw Error("Invalid routine field");if((h.startTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.startTime))||(h.endTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.endTime))||(h.startTime&&!h.endTime)||(!h.startTime&&h.endTime)||(h.startTime&&h.endTime&&h.endTime<=h.startTime))throw Error("Invalid routine time");}};
   const validateTasks=list=>{for(const t of list){if(!t||typeof t!=="object"||typeof t.id!=="string"||!t.id.trim()||t.id.length>200||typeof t.title!=="string"||!t.title.trim()||t.title.length>120)throw Error("Invalid task");if(t.category!==undefined&&(typeof t.category!=="string"||t.category.length>40))throw Error("Invalid task category");if(t.due!==undefined&&t.due!==""&&!validDate(t.due))throw Error("Invalid task date");if(t.done!==undefined&&typeof t.done!=="boolean")throw Error("Invalid task status");}};
@@ -622,11 +622,11 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(Array.isArray(parsed.tasks)){
    const merged=new Map(tasks.map(t=>[t.id,t]));
    for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string")merged.set(t.id,{...merged.get(t.id),...t});
-   tasks=Array.from(merged.values());saveTasks();
+   tasks=Array.from(merged.values());if(!saveTasks())throw Error("Could not persist imported tasks");
   }
   data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
-  saveProfileState();save();drawWeeklyChart();renderTasks();
+  if(!saveProfileState())throw Error("Could not persist imported routine settings");if(!save())throw Error("Could not persist imported history");drawWeeklyChart();renderTasks();
   toast("Backup imported. Profile histories, routines, and tasks have been restored.");
   }catch(importError){
    for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}
