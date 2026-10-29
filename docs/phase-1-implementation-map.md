@@ -105,3 +105,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Restoring the Ayurveda template now catches a storage-read failure before changing the in-memory routine, avoiding an uncaught exception and leaving the current routine untouched.
 - Service-worker cache advanced to `dinchariya-v25` so clients refresh the updated app shell.
 - Verified at source level only; browser storage-failure injection and end-to-end profile switching still require browser testing.
+
+
+## Account-switch storage failure isolation — 2026-10-29
+- `activateLocalAccount()` now catches local-storage read failures during account changes and clears in-memory profile/history/routine/task state before rendering, rather than risking display of the previous account’s data.
+- User-visible error feedback asks for storage access recovery and reload. No local data is deleted by this guard; only in-memory state is reset on the failed switch.
+- Service-worker cache advanced to `dinchariya-v26`.
+- Source-level checks only; account switching and storage denial still require browser-level verification.
