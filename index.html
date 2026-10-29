@@ -270,6 +270,8 @@ function cloudTaskToLocal(t){
 syncBtn.addEventListener("click",async()=>{
   if(!supabaseClient||!currentUser||syncBusy)return;
   syncBusy=true;syncBtn.disabled=true;syncBtn.textContent="Syncing…";
+  const localDataBefore=JSON.parse(JSON.stringify(data));
+  const localTasksBefore=JSON.parse(JSON.stringify(tasks));
   try{
     setCloudStatus("Checking your cloud records…");
     const [habitResult,taskResult]=await Promise.all([
@@ -309,6 +311,7 @@ syncBtn.addEventListener("click",async()=>{
     save();saveTasks();drawWeeklyChart();renderTasks();
     setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Local data and cloud records were merged. Deletions are not synced in this version.");
   }catch(err){
+    data=localDataBefore;tasks=localTasksBefore;render();drawWeeklyChart();renderTasks();
     setCloudStatus("Sync failed; local data is preserved. "+(err?.message||"Check connection and database permissions."));
   }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
 });
