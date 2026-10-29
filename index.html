@@ -751,7 +751,7 @@ function renderTasks(){
     main.append(name,meta);
     const actions=document.createElement("div");actions.className="task-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.setAttribute("aria-label","Edit task "+t.title);edit.addEventListener("click",()=>startEditTask(t.id));
-    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?')){tasks=tasks.filter(x=>x.id!==t.id);if(editingTaskId===t.id)resetTaskForm();saveTasks()}});
+    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?')){tasks=tasks.filter(x=>x.id!==t.id);if(saveTasks()){if(editingTaskId===t.id)resetTaskForm();toast("Task deleted.")}}});
     actions.append(edit,del);row.append(check,main,actions);host.append(row);
   });
 }
@@ -763,9 +763,10 @@ document.getElementById("taskForm").addEventListener("submit",e=>{
  if((startTime&&!endTime)||(!startTime&&endTime)){toast("Choose both a start and end time, or leave both blank.");return;}
  if(startTime&&!due){toast("Choose the date for a scheduled activity.");return;}
  if(startTime&&endTime&&endTime<=startTime){toast("End time must be later than start time. Overnight tasks are not supported yet.");return;}
-  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||"";t.startTime=startTime||"";t.endTime=endTime||"";t.updatedAt=Date.now()}toast("Task updated.")}
-  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",startTime:startTime||"",endTime:endTime||"",done:false,created:Date.now(),updatedAt:Date.now()});toast("Task added.")}
-  saveTasks();resetTaskForm();
+  const wasEditing=!!editingTaskId;
+  if(wasEditing){const t=tasks.find(x=>x.id===editingTaskId);if(!t){toast("That task could not be found. Refresh the task list and try again.");return;}t.title=title;t.category=category;t.due=due||"";t.startTime=startTime||"";t.endTime=endTime||"";t.updatedAt=Date.now();}
+  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",startTime:startTime||"",endTime:endTime||"",done:false,created:Date.now(),updatedAt:Date.now()});}
+  if(saveTasks()){toast(wasEditing?"Task updated.":"Task added.");resetTaskForm();}
 });
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
 loadTasks();renderTasks();
