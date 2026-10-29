@@ -11,7 +11,7 @@ Goal: sync habits and tasks across the user's devices without losing existing lo
 
 ## Phase 0 — Protect the current app
 - [ ] Keep the current habit and task localStorage keys backward-compatible.
-- [ ] Add a visible sync/backup status area without implying cloud sync is active.
+- [x] Add a visible sync/backup status area without implying cloud sync is active.
 - [ ] Ensure export includes habits and tasks and import accepts old habit-only backups.
 - [ ] Add a clear error state for malformed backup files; never overwrite local data after a failed import.
 - [ ] Test install/offline behavior and fresh-version activation on mobile.
@@ -28,20 +28,20 @@ Acceptance: existing users retain their data; old exports still import; app rema
 Acceptance: migration is repeatable, versioned, and does not silently discard local records.
 
 ## Phase 2 — Configure authentication and database
-- [ ] Create a Supabase project and configure email/password or magic-link sign-in.
-- [ ] Create user-owned tables for habit history and tasks with user_id, stable IDs, timestamps, and schema version.
-- [ ] Enable RLS on every user table.
-- [ ] Add SELECT/INSERT/UPDATE/DELETE policies that restrict each row to auth.uid() = user_id.
-- [ ] Add indexes for user_id and frequently queried dates/IDs.
+- [x] Create/access a Supabase project; email/password sign-in UI is implemented. Confirm production URL/redirect settings before user testing.
+- [x] Create user-owned tables for habit history and tasks with user_id, stable IDs, timestamps, and schema version.
+- [x] Enable RLS on both Dinchariya tables.
+- [x] Add SELECT/INSERT/UPDATE/DELETE policies that restrict each row to auth.uid() = user_id.
+- [x] Add indexes for user_id and frequently queried dates/IDs.
 - [ ] Keep service-role credentials exclusively in server-side secrets; do not commit secrets to GitHub.
 
 Acceptance: user A cannot read, change, or delete user B's data, even by manually calling the API.
 
 ## Phase 3 — Implement cautious sync
-- [ ] Add sign-in, sign-out, and account state UI.
+- [x] Add sign-in, sign-out, and account state UI.
 - [ ] Keep local data as the offline cache; never block habit/task entry because the network is down.
-- [ ] Add first-sync preview that shows what will be merged before combining existing local and cloud records.
-- [ ] Implement upload/download with bounded retries and clear loading/success/error states.
+- [x] Add first-sync preview that shows local/cloud record counts and asks before merging.
+- [ ] Implement bounded retries; manual upload/download merge and loading/success/error states are in place but still need end-to-end testing.
 - [ ] Prevent duplicate records with stable IDs and database uniqueness constraints.
 - [ ] Handle offline edits and deletions safely; use tombstones or a sync queue.
 - [ ] Add manual Sync now and last-successful-sync time.
@@ -50,7 +50,7 @@ Acceptance: user A cannot read, change, or delete user B's data, even by manuall
 Acceptance: offline changes sync after reconnect; repeat sync is idempotent; conflicts and failures are visible; no silent data loss.
 
 ## Phase 4 — Security and reliability tests
-- [ ] Test unauthenticated access is denied.
+- [ ] Test unauthenticated access is denied (RLS policies are configured; runtime verification remains).
 - [ ] Test user A cannot access user B's rows (read/write/delete).
 - [ ] Test expired sessions and sign-out behavior.
 - [ ] Test duplicate/replayed requests and concurrent edits.
@@ -75,5 +75,5 @@ Acceptance: production can be rolled back; users can export their data; disablin
 1. [ ] Inspect and document the current habit/task object shapes.
 2. [ ] Add a schema-versioned local data migration layer without changing existing storage keys.
 3. [ ] Add automated validation tests for backup import/export and migration.
-4. [ ] Configure Supabase project and authentication (requires project access/credentials from the owner; never share secret keys in chat).
-5. [ ] Implement and test RLS policies before connecting the frontend.
+4. [x] Configure the Supabase database tables and RLS; verify Auth URL settings and account confirmation behavior before end-to-end testing.
+5. [ ] Test RLS policies and frontend sign-in/sync end-to-end; fix any failures before relying on cloud backups.
