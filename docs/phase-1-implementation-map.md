@@ -131,3 +131,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Backup imports now reject duplicate task IDs, malformed task time fields, incomplete start/end pairs, invalid time ranges, scheduled tasks without a date, and nonnumeric task timestamps before applying changes.
 - Service-worker cache advanced to `dinchariya-v29`.
 - Static validation only; import/export round-trip and forced storage-failure rollback still require browser testing.
+
+
+## Backup export and rollback safety — 2026-10-29
+- Export now reads both persisted profile histories strictly and aborts with a user-facing message if device storage cannot be read or stored history is malformed, rather than silently exporting empty history.
+- Import rollback now tracks failures while restoring prior storage keys and reports when rollback may be incomplete instead of claiming no partial changes were kept.
+- Service-worker cache advanced to `dinchariya-v30`.
+- Static syntax and source checks only; browser-based export/import and storage-failure tests remain outstanding.
