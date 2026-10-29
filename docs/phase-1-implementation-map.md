@@ -97,4 +97,4 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Ayurveda routine storage-failure rollback — 2026-10-29
 - Hardened edit/delete of the Ayurveda routine: if local storage rejects a write, the in-memory routine now rolls back to its prior version instead of leaving unsaved edits visible.
 - Hardened Restore Ayurveda Template: the routine is reverted only when removing the saved override succeeds; on failure it restores the prior in-memory version and attempts to preserve the previous saved override.
-- Service-worker cache bumped to v23. Source-level syntax and behavior checks are required; actual quota/security exceptions still need browser testing.
+- Service-worker cache bumped to v24. Source-level syntax and behavior checks are required; actual quota/security exceptions still need browser testing.
