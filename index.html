@@ -316,44 +316,7 @@ function drawWeeklyChart(){
     col.append(value,track,label);host.append(col);
   }
 }
-/* Daily Compass recommends a next step from the user's energy, available time, habits and task deadlines. */
-(function(){
-const root=document.getElementById("dailyCompass");if(!root)return;
-let prefs={energy:"steady",minutes:25};const key="dinchariya-compass-v1";
-try{const p=JSON.parse(localStorage.getItem(key)||"{}");if(["low","steady","high"].includes(p.energy))prefs.energy=p.energy;if([10,25,45].includes(Number(p.minutes)))prefs.minutes=Number(p.minutes)}catch{}
-function choose(){root.querySelectorAll("[data-energy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.energy===prefs.energy)));root.querySelectorAll("[data-minutes]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.minutes)===prefs.minutes)))}
-function plan(){
-const open=tasks.filter(t=>!t.done),urgent=open.filter(t=>t.due&&t.due<=todayKey()).sort((a,b)=>(a.due||"").localeCompare(b.due||""));
-const missing=HABITS.filter(h=>!data[today]?.[h.id]),findHabit=id=>HABITS.find(h=>h.id===id&&!data[today]?.[id]);
-let title="",reason="",type="",target="#habits",chosen=null;
-if(urgent.length&&prefs.energy!=="low"){chosen=urgent[0];title=chosen.title;type=chosen.due<todayKey()?"CLEAR A BACKLOG":"PROTECT TODAY";reason=(chosen.due<todayKey()?"This task is overdue.":"This task is due today.")+" Give it your next focused block, then reassess.";target="#tasksTitle"}
-else if(prefs.energy==="low"){
-const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
-if(h){title=h.title;type="LOW-FRICTION RESET";reason="Keep the bar kind but real: "+h.sub+". Start small; you do not need to force a high-intensity session."}
-else if(open.length){chosen=open[0];title=chosen.title;type="GENTLE PROGRESS";reason="Your habits are checked. Give one task a gentle "+prefs.minutes+"-minute start.";target="#tasksTitle"}
-else{title="You have done enough for now";type="RECOVERY COUNTS";reason="Your habits are complete and no tasks are open. Take a proper break, eat, hydrate, or protect your sleep."}
-}else if(prefs.minutes===10){
-const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
-if(h){title=h.title;type="TEN-MINUTE WIN";reason="Use this short window for one concrete action: "+h.sub.toLowerCase()+"."}
-else if(open.length){chosen=open[0];title=chosen.title;type="TEN-MINUTE START";reason="Do not try to finish everything. Make a useful first dent in this task.";target="#tasksTitle"}
-else{title="Reset and prepare";type="CLEAR THE DECK";reason="Your habits and task list are clear. Spend ten minutes preparing for tomorrow."}
-}else{
-const study=open.find(t=>/study|college|assignment|exam|revision|chapter|math|computer|bca/i.test((t.category||"")+" "+t.title));
-if(prefs.energy==="high"&&findHabit("move")){title="Workout or movement";type="USE YOUR MOMENTUM";reason="You have higher energy. Choose a focused session with good form, and leave room for recovery."}
-else if(study&&prefs.minutes>=25){chosen=study;title=study.title;type="FOCUS BLOCK";reason="Use "+prefs.minutes+" minutes for distraction-light study. Define a tiny finish line before starting.";target="#tasksTitle"}
-else if(findHabit("study")&&prefs.minutes>=25){title="Focused study";type="FOCUS BLOCK";reason="Pick one topic, study without distractions, then finish with a quick recall check."}
-else if(open.length){chosen=open[0];title=chosen.title;type="MAKE VISIBLE PROGRESS";reason="Give this task "+prefs.minutes+" minutes of undivided attention, then reassess.";target="#tasksTitle"}
-else if(missing.length){title=missing[0].title;type="KEEP YOUR RHYTHM";reason="Your task list is clear. Next unfinished routine step: "+missing[0].sub.toLowerCase()+"."}
-else{title="Close the loop on today";type="YOU ARE ON TRACK";reason="Your habits are complete and no tasks are open. Review tomorrow's priorities, then take a real break."}
-}
-document.getElementById("moveType").textContent=type;document.getElementById("moveTitle").textContent=title;document.getElementById("moveReason").textContent=reason;
-const action=document.getElementById("moveAction");action.textContent=chosen?"Open this task ↗":"Take me there ↗";action.dataset.target=target;action.dataset.taskId=chosen?chosen.id:"";
-}
-root.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>{prefs.energy=b.dataset.energy;choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
-root.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{prefs.minutes=Number(b.dataset.minutes);choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
-document.getElementById("moveAction").addEventListener("click",()=>{const b=document.getElementById("moveAction"),target=b.dataset.target||"#habits",id=b.dataset.taskId;if(target==="#tasksTitle"){taskFilter="open";renderTasks();document.querySelector('[aria-labelledby="tasksTitle"]')?.scrollIntoView({behavior:"smooth",block:"start"});const t=tasks.find(x=>String(x.id)===id);if(t){const row=[...document.querySelectorAll(".task-item")].find(el=>el.querySelector(".task-name")?.textContent===t.title);row?.setAttribute("tabindex","-1");row?.focus({preventScroll:true})}}else{document.getElementById("habits")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#habits .habit input:not(:checked)")?.focus({preventScroll:true})}});
-choose();plan();window.dinchariyaRefreshCompass=plan;
-})();
+
 /* Task manager: saved locally on this device */
 const TASK_KEY="dinchariya-tasks-v1";
 let tasks=[],taskFilter="all",editingTaskId=null;
@@ -417,6 +380,45 @@ document.getElementById("taskForm").addEventListener("submit",e=>{
 });
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
 loadTasks();renderTasks();
+
+/* Daily Compass recommends a next step from the user's energy, available time, habits and task deadlines. */
+(function(){
+const root=document.getElementById("dailyCompass");if(!root)return;
+let prefs={energy:"steady",minutes:25};const key="dinchariya-compass-v1";
+try{const p=JSON.parse(localStorage.getItem(key)||"{}");if(["low","steady","high"].includes(p.energy))prefs.energy=p.energy;if([10,25,45].includes(Number(p.minutes)))prefs.minutes=Number(p.minutes)}catch{}
+function choose(){root.querySelectorAll("[data-energy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.energy===prefs.energy)));root.querySelectorAll("[data-minutes]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.minutes)===prefs.minutes)))}
+function plan(){
+const open=tasks.filter(t=>!t.done),urgent=open.filter(t=>t.due&&t.due<=todayKey()).sort((a,b)=>(a.due||"").localeCompare(b.due||""));
+const missing=HABITS.filter(h=>!data[today]?.[h.id]),findHabit=id=>HABITS.find(h=>h.id===id&&!data[today]?.[id]);
+let title="",reason="",type="",target="#habits",chosen=null;
+if(urgent.length&&prefs.energy!=="low"){chosen=urgent[0];title=chosen.title;type=chosen.due<todayKey()?"CLEAR A BACKLOG":"PROTECT TODAY";reason=(chosen.due<todayKey()?"This task is overdue.":"This task is due today.")+" Give it your next focused block, then reassess.";target="#tasksTitle"}
+else if(prefs.energy==="low"){
+const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
+if(h){title=h.title;type="LOW-FRICTION RESET";reason="Keep the bar kind but real: "+h.sub+". Start small; you do not need to force a high-intensity session."}
+else if(open.length){chosen=open[0];title=chosen.title;type="GENTLE PROGRESS";reason="Your habits are checked. Give one task a gentle "+prefs.minutes+"-minute start.";target="#tasksTitle"}
+else{title="You have done enough for now";type="RECOVERY COUNTS";reason="Your habits are complete and no tasks are open. Take a proper break, eat, hydrate, or protect your sleep."}
+}else if(prefs.minutes===10){
+const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
+if(h){title=h.title;type="TEN-MINUTE WIN";reason="Use this short window for one concrete action: "+h.sub.toLowerCase()+"."}
+else if(open.length){chosen=open[0];title=chosen.title;type="TEN-MINUTE START";reason="Do not try to finish everything. Make a useful first dent in this task.";target="#tasksTitle"}
+else{title="Reset and prepare";type="CLEAR THE DECK";reason="Your habits and task list are clear. Spend ten minutes preparing for tomorrow."}
+}else{
+const study=open.find(t=>/study|college|assignment|exam|revision|chapter|math|computer|bca/i.test((t.category||"")+" "+t.title));
+if(prefs.energy==="high"&&findHabit("move")){title="Workout or movement";type="USE YOUR MOMENTUM";reason="You have higher energy. Choose a focused session with good form, and leave room for recovery."}
+else if(study&&prefs.minutes>=25){chosen=study;title=study.title;type="FOCUS BLOCK";reason="Use "+prefs.minutes+" minutes for distraction-light study. Define a tiny finish line before starting.";target="#tasksTitle"}
+else if(findHabit("study")&&prefs.minutes>=25){title="Focused study";type="FOCUS BLOCK";reason="Pick one topic, study without distractions, then finish with a quick recall check."}
+else if(open.length){chosen=open[0];title=chosen.title;type="MAKE VISIBLE PROGRESS";reason="Give this task "+prefs.minutes+" minutes of undivided attention, then reassess.";target="#tasksTitle"}
+else if(missing.length){title=missing[0].title;type="KEEP YOUR RHYTHM";reason="Your task list is clear. Next unfinished routine step: "+missing[0].sub.toLowerCase()+"."}
+else{title="Close the loop on today";type="YOU ARE ON TRACK";reason="Your habits are complete and no tasks are open. Review tomorrow's priorities, then take a real break."}
+}
+document.getElementById("moveType").textContent=type;document.getElementById("moveTitle").textContent=title;document.getElementById("moveReason").textContent=reason;
+const action=document.getElementById("moveAction");action.textContent=chosen?"Open this task ↗":"Take me there ↗";action.dataset.target=target;action.dataset.taskId=chosen?chosen.id:"";
+}
+root.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>{prefs.energy=b.dataset.energy;choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
+root.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{prefs.minutes=Number(b.dataset.minutes);choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
+document.getElementById("moveAction").addEventListener("click",()=>{const b=document.getElementById("moveAction"),target=b.dataset.target||"#habits",id=b.dataset.taskId;if(target==="#tasksTitle"){taskFilter="open";renderTasks();document.querySelector('[aria-labelledby="tasksTitle"]')?.scrollIntoView({behavior:"smooth",block:"start"});const t=tasks.find(x=>String(x.id)===id);if(t){const row=[...document.querySelectorAll(".task-item")].find(el=>el.querySelector(".task-name")?.textContent===t.title);row?.setAttribute("tabindex","-1");row?.focus({preventScroll:true})}}else{document.getElementById("habits")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#habits .habit input:not(:checked)")?.focus({preventScroll:true})}});
+choose();plan();window.dinchariyaRefreshCompass=plan;
+})()
 
 
 // Supabase auth + cautious manual sync. Only a publishable key is used in the browser.
