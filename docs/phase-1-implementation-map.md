@@ -93,3 +93,8 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Rollback now restores the profile selector, profile guidance text, routine action visibility/labels, and redraws habits, weekly progress, tasks, and the compass from restored in-memory state.
 - Service-worker cache bumped to v22 so installed clients can receive the updated page.
 - Source-level checks confirm the rollback UI restoration is present, all app-owned storage access still goes through scoped wrappers, and manifest.json parses. These checks do not replace browser tests; forced-storage-failure import rollback remains unverified in a real browser.
+
+## Ayurveda routine storage-failure rollback — 2026-10-29
+- Hardened edit/delete of the Ayurveda routine: if local storage rejects a write, the in-memory routine now rolls back to its prior version instead of leaving unsaved edits visible.
+- Hardened Restore Ayurveda Template: the routine is reverted only when removing the saved override succeeds; on failure it restores the prior in-memory version and attempts to preserve the previous saved override.
+- Service-worker cache bumped to v23. Source-level syntax and behavior checks are required; actual quota/security exceptions still need browser testing.
