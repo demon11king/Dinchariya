@@ -47,11 +47,117 @@
 .task-empty{padding:17px;text-align:center;color:var(--muted);font-size:.86rem;border:1px dashed var(--line);border-radius:12px}
 @media(max-width:380px){.task-form{grid-template-columns:1fr}.task-form input:first-child,.task-form button{grid-column:auto}.chart{gap:4px}.chart-track{width:25px}}
 
+
+/* Dinchariya 2.0 — calmer spacing, clearer hierarchy, mobile-first surfaces */
+:root{
+ --bg:#0b0e12;--panel:#12171e;--panel2:#19212b;--text:#f3f5f7;--muted:#9aa6b5;
+ --line:#27313d;--accent:#a7f3d0;--accentText:#09251b;--gold:#f6d38b;--danger:#ffaaa6;
+ --shadow:0 20px 55px #0005;--radius:22px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:radial-gradient(ellipse at 80% -10%,#1a3031 0%,#10151b 34%,var(--bg) 72%);letter-spacing:-.015em}
+.app{width:min(100%,1040px);padding:24px 18px calc(70px + env(safe-area-inset-bottom))}
+.top{padding:5px 2px 17px;margin-bottom:18px;border-bottom:1px solid #ffffff0b}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#d1fae5,#6ee7b7);box-shadow:0 8px 28px #6ee7b71c}
+.eyebrow{font-size:.68rem;letter-spacing:.16em;color:#a8b6c1}
+.brand h1{font-size:1.24rem;font-weight:760}
+.hero{border:1px solid #3b5c55;background:linear-gradient(125deg,#19312f 0%,#17262b 58%,#151d25 100%);border-radius:28px;padding:clamp(24px,5vw,42px);margin:0 0 18px;box-shadow:0 24px 70px #0003}
+.hero:after{width:200px;height:200px;right:-72px;top:-72px;opacity:.65}
+.hero h2{font-size:clamp(2rem,6vw,3rem);max-width:540px;line-height:1.04;letter-spacing:-.065em;margin:12px 0}
+.hero p{font-size:.95rem;line-height:1.65;color:#c5d3d0;max-width:490px;margin:0 0 25px}
+.date{font-size:.8rem;letter-spacing:.025em}
+.progress-row{font-size:.82rem;color:#d5e2dd}
+.bar{height:10px;background:#0b1414;border:1px solid #ffffff08}
+.bar span{background:linear-gradient(90deg,#6ee7b7,#c0f9d9);box-shadow:0 0 18px #6ee7b733}
+.stats{gap:10px;margin:14px 0 30px}
+.stat{border:1px solid #ffffff0d;background:linear-gradient(145deg,#171e27,#11171e);border-radius:18px;padding:17px 15px;box-shadow:0 10px 30px #0002}
+.stat .value{font-size:clamp(1.3rem,4vw,1.75rem);letter-spacing:-.055em}
+.stat .label{font-size:.72rem;line-height:1.45;margin-top:3px}
+.section-head{margin:27px 2px 13px;align-items:center}
+.section-head h3{font-size:1.12rem;font-weight:740;letter-spacing:-.035em}
+.section-head p{font-size:.79rem;line-height:1.5;color:#9eacba}
+.small-btn,.top button{border-radius:999px;padding:9px 13px;background:#171f28;border-color:#34404d}
+.habits{gap:10px}
+.habit{min-height:88px;padding:17px 16px;background:linear-gradient(145deg,#171e27,#121820);border:1px solid #ffffff0d;border-radius:18px;box-shadow:0 8px 24px #00000012;gap:13px}
+.habit:hover{border-color:#597c70;background:#1a252c;transform:translateY(-2px)}
+.habit.done{background:linear-gradient(145deg,#18352d,#142720);border-color:#38745c}
+.check{width:25px;height:25px;flex-basis:25px;border-radius:8px;border-color:#657a78;background:#10171c}
+.habit-title{font-size:.93rem;line-height:1.35}
+.habit-sub{display:inline-block;margin-top:3px;font-size:.76rem;line-height:1.45;color:#9eacb7}
+.habit-time{font-size:.7rem;background:#202b33;border-radius:999px;padding:4px 8px}
+.week{gap:8px}
+.day{padding:12px 3px 10px;border-radius:15px;background:#151c24;border-color:#ffffff0c}
+.day .dot{width:31px;height:31px;background:#26332f;color:#d4e5dc}
+.day.complete .dot{background:var(--accent);color:var(--accentText)}
+.day.today{border-color:#83d8b5;box-shadow:inset 0 0 0 1px #83d8b522}
+.insights,.task-panel{background:linear-gradient(145deg,#151c24,#11171e);border:1px solid #ffffff0d;border-radius:23px;padding:19px;margin:24px 0;box-shadow:0 16px 40px #0002}
+.task-panel{scroll-margin-top:20px}
+.task-form{gap:10px;margin:17px 0}
+.task-form input,.task-form select{background:#0d131a;border:1px solid #303c49;border-radius:13px;padding:12px 13px;min-height:48px;color:var(--text)}
+.task-form input::placeholder{color:#738193}
+.task-form select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa6b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.task-form button{border-radius:13px;min-height:47px;background:linear-gradient(110deg,#b8f7d8,#8be6bf);box-shadow:0 8px 20px #7ce3b51c}
+.task-tools{gap:10px;margin:14px 0}
+.task-filters{gap:5px}
+.task-filters button{border-radius:999px;padding:7px 12px;border-color:#ffffff10;background:#141b23}
+.task-filters button.active{background:#21332e;border-color:#6dc9a2;color:#e7fff3}
+.task-item{padding:14px;border-radius:16px;background:#0f161e;border-color:#ffffff0c;align-items:center}
+.task-check{border-radius:7px}
+.task-tag{border-radius:999px;padding:3px 8px;background:#202b35}
+.task-actions button{border-radius:999px;padding:6px 10px;background:#171f28}
+.chart{height:180px;gap:10px}
+.chart-track{height:125px;background:#0d141a;border-radius:9px}
+.chart-bar{background:linear-gradient(180deg,#b6f4d5,#62c9a0)}
+.chart-value,.chart-label{font-size:.7rem}
+.footer{gap:8px;margin-top:25px}
+.footer button{border-radius:13px;background:#141b23;border-color:#ffffff12;padding:13px}
+.note{line-height:1.55;color:#8492a2}
+.toast{z-index:20;bottom:calc(18px + env(safe-area-inset-bottom));border-radius:999px;box-shadow:0 10px 32px #0005}
+.fold-panel{margin:0 0 18px;border:1px solid #ffffff0d;border-radius:18px;background:#121820;overflow:hidden}
+.fold-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;padding:16px 18px;cursor:pointer;font-weight:700}
+.fold-panel>summary::-webkit-details-marker{display:none}
+.fold-panel>summary:after{content:"＋";font-size:1.15rem;color:#9eacba;transition:transform .18s}
+.fold-panel[open]>summary:after{content:"−"}
+.fold-panel>summary .fold-hint{font-size:.75rem;color:#9eacba;font-weight:500;margin-left:auto}
+.fold-panel .task-panel,.fold-panel .insights{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;border-top:1px solid #ffffff0b}
+.cloud-fold #cloudTitle{display:none}
+.cloud-fold .task-panel{padding:18px}
+.progress-fold{margin-top:24px}
+.backup-fold{margin-top:22px}
+.backup-fold .footer{margin:0;padding:12px}
+.top-nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 18px}
+.top-nav a{font-size:.77rem;text-decoration:none;color:#c1d0d5;background:#151d25;border:1px solid #ffffff0d;border-radius:999px;padding:8px 12px;transition:background .18s,border-color .18s}
+.top-nav a:hover{background:#21332e;border-color:#4e826c;color:#edfff6}
+button,select,input{transition:border-color .18s,background-color .18s,transform .18s}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #a7f3d0;outline-offset:3px}
+@media(min-width:600px){
+ .app{padding-top:32px}.habits{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .habit{align-items:center}.habit-time{display:inline-block}
+ .task-panel,.insights{padding:23px}
+ .hero{margin-bottom:20px}
+}
+@media(min-width:900px){
+ .app{padding-left:30px;padding-right:30px}
+ .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:22px;align-items:start}
+ .dashboard-grid .stats{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .app{padding-left:13px;padding-right:13px}
+ .stats{gap:7px}.stat{padding:13px 10px;border-radius:15px}.stat .label{font-size:.67rem}
+ .hero{border-radius:23px;padding:24px 20px}
+ .habit{padding:14px 12px;gap:10px}.habit-sub{font-size:.73rem}
+ .task-panel,.insights{padding:15px;border-radius:19px}
+ .task-filters button{padding:7px 10px}
+ .fold-panel>summary{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
 <main class="app">
 <header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">Your daily rhythm</div><h1>Dinchariya</h1></div></div><button id="installBtn" class="hidden" type="button">＋ Install app</button></header>
+<nav class="top-nav" aria-label="Quick navigation"><a href="#habits">Today</a><a href="#tasksTitle">Tasks</a><a href="#week">Progress</a><a href="#dataTools">Data & settings</a></nav>
 <section class="task-panel" id="cloudPanel" aria-labelledby="cloudTitle">
   <div class="section-head" style="margin-top:0"><div><h3 id="cloudTitle">Cloud sync</h3><p id="cloudStatus" role="status">Your data stays on this device until you sign in and sync.</p></div></div>
   <form id="authForm" class="task-form">
@@ -88,7 +194,7 @@
   <div id="taskList" class="task-list"></div>
 </section>
 
-<div class="footer"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
+<div class="footer" id="dataTools"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
 </main><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -315,6 +421,32 @@ syncBtn.addEventListener("click",async()=>{
     setCloudStatus("Sync failed; local data is preserved. "+(err?.message||"Check connection and database permissions."));
   }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
 });
+
+// Lightweight progressive disclosure: keep the daily actions visible and tuck away secondary panels.
+(function setupFoldPanels(){
+  const cloud=document.getElementById("cloudPanel");
+  if(cloud){
+    const details=document.createElement("details");details.className="fold-panel cloud-fold";
+    const summary=document.createElement("summary");
+    summary.innerHTML='<span>Account & cloud sync</span><span class="fold-hint">Optional · local-first</span>';
+    cloud.parentNode.insertBefore(details,cloud);details.append(summary,cloud);
+  }
+  const graph=document.querySelector(".insights");
+  if(graph){
+    const details=document.createElement("details");details.className="fold-panel progress-fold";
+    const summary=document.createElement("summary");
+    summary.innerHTML='<span>Consistency graph</span><span class="fold-hint">Last 7 days</span>';
+    graph.parentNode.insertBefore(details,graph);details.append(summary,graph);
+  }
+  const footer=document.querySelector(".footer");
+  if(footer){
+    const details=document.createElement("details");details.className="fold-panel backup-fold";
+    const summary=document.createElement("summary");
+    summary.innerHTML='<span>Data & app settings</span><span class="fold-hint">Backup · install</span>';
+    footer.parentNode.insertBefore(details,footer);details.append(summary,footer);
+  }
+})();
+
 render();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
