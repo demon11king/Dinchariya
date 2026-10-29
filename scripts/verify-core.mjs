@@ -171,4 +171,26 @@ assert.ok(syncHandler.includes("const sameAccount=!!currentUser&&currentUser.id=
 assert.ok((syncHandler.match(/assertSyncIdentity\(\)/g) || []).length >= 6, "Sync must re-check identity around asynchronous reads and writes");
 assert.ok(syncHandler.indexOf("assertSyncIdentity();") < syncHandler.indexOf("mergeHabitHistory(remoteHabits)"), "Identity must be checked before applying remote data locally");
 
+
+const loadTasksSource = extractFunction(html, "loadTasks");
+function runLoadTasks(taskRaw, deletedRaw, strict = true) {
+  const storage = new Map([["tasks-key", taskRaw], ["deleted-key", deletedRaw]]);
+  const context = {
+    TASK_KEY: "tasks-key", DELETED_TASKS_KEY: "deleted-key",
+    readLocal: key => storage.has(key) ? storage.get(key) : null,
+    tasks: [], deletedTasks: {}, lastPersistedTasks: []
+  };
+  vm.runInNewContext(`${loadTasksSource}; this.loadTasks=loadTasks;`, context);
+  context.loadTasks(strict);
+  return { tasks: context.tasks, deletedTasks: context.deletedTasks };
+}
+const tombstoneLoaded = runLoadTasks(
+  JSON.stringify([{ id: "keep", title: "Keep me" }, { id: "deleted", title: "Old copy" }]),
+  JSON.stringify({ deleted: 1234 })
+);
+assert.deepEqual(JSON.parse(JSON.stringify(tombstoneLoaded.tasks)), [{ id: "keep", title: "Keep me" }], "Deleted task tombstones must filter stale active copies");
+assert.equal(tombstoneLoaded.deletedTasks.deleted, 1234, "Task tombstone timestamp should be retained");
+assert.throws(() => runLoadTasks("[]", "{broken"), /JSON|position|property/i, "Strict account load must reject corrupt tombstone JSON");
+assert.throws(() => runLoadTasks("[]", JSON.stringify({ bad: "timestamp" })), /Invalid deleted task marker/, "Strict account load must reject malformed tombstone timestamps");
+
 console.log(`Dinchariya core checks passed: ${inlineScripts.length} inline script(s), ${ids.length} unique IDs, cache ${cache}, ${required.length} feature guards.`);
