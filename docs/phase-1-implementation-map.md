@@ -125,3 +125,9 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Task deletion now reports success only after persistence succeeds, and only then resets an editor for the deleted task.
 - Service-worker cache advanced to `dinchariya-v28`.
 - Static source checks only; storage-failure behavior still needs browser testing.
+
+
+## Backup task validation — 2026-10-29
+- Backup imports now reject duplicate task IDs, malformed task time fields, incomplete start/end pairs, invalid time ranges, scheduled tasks without a date, and nonnumeric task timestamps before applying changes.
+- Service-worker cache advanced to `dinchariya-v29`.
+- Static validation only; import/export round-trip and forced storage-failure rollback still require browser testing.
