@@ -165,6 +165,20 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
 
+/* Daily Compass */
+.compass{position:relative;overflow:hidden;margin:0 0 22px;padding:22px;border:1px solid #36584f;border-radius:24px;background:linear-gradient(145deg,#182a2b,#141c24);box-shadow:0 18px 42px #0002}
+.compass:before{content:"";position:absolute;right:-60px;top:-85px;width:190px;height:190px;border:1px solid #a7f3d01b;border-radius:50%;box-shadow:0 0 0 22px #a7f3d008,0 0 0 44px #a7f3d005;pointer-events:none}
+.compass-top{position:relative;display:flex;justify-content:space-between;gap:12px}.compass-kicker{font-size:.65rem;font-weight:800;letter-spacing:.17em;color:#a7f3d0}
+.compass-top h3{font-size:1.2rem;letter-spacing:-.04em;line-height:1.25;margin:7px 0 5px}.compass-top p{font-size:.82rem;color:#aab9c0;margin:0}
+.compass-mark{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:13px;background:#a7f3d016;border:1px solid #a7f3d02a;color:#a7f3d0;font-size:1.25rem}
+.compass-controls{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}.compass-field{border:0;padding:0;margin:0;min-width:0}.compass-field legend{font-size:.75rem;color:#c1ccd0;font-weight:700;margin-bottom:8px}
+.choice-row{display:flex;gap:5px;padding:4px;border:1px solid #ffffff10;border-radius:13px;background:#0e151b}.choice-row button{flex:1;min-width:0;border:1px solid transparent;border-radius:9px;background:transparent;color:#9aa9b5;padding:8px 5px;font-size:.76rem;font-weight:700}
+.choice-row button[aria-pressed="true"]{background:#264139;color:#c5ffe2;border-color:#5b9b7d66}
+.compass-answer{position:relative;padding:17px;border:1px solid #ffffff12;border-radius:17px;background:#0e151bd9}.compass-answer-label{display:flex;align-items:center;gap:7px;color:#a7f3d0;font-size:.64rem;font-weight:800;letter-spacing:.12em}
+.compass-pulse{width:7px;height:7px;border-radius:50%;background:#a7f3d0;box-shadow:0 0 0 4px #a7f3d018}.compass-answer h4{font-size:1.12rem;line-height:1.3;margin:9px 0 5px}.compass-answer p{color:#aab8c2;font-size:.82rem;line-height:1.55;margin:0 0 14px}
+.compass-answer button{display:flex;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;background:linear-gradient(110deg,#b8f7d8,#8be6bf);color:#09251b;font-weight:800;padding:11px 14px;min-height:44px}
+.compass-footnote{font-size:.71rem;line-height:1.5;color:#81919c;margin:12px 2px 0}
+@media(max-width:420px){.compass{padding:17px;border-radius:21px}.compass-controls{grid-template-columns:1fr;gap:12px;margin:17px 0}.compass-top h3{font-size:1.1rem}}
 /* Mobile command dock — app-like navigation with safe-area support */
 .mobile-dock{display:none}
 @media(max-width:700px){
@@ -211,6 +225,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   <button type="button" id="syncBtn" class="hidden" style="width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:var(--accentText);font-weight:750">Sync now</button>
 </section>
 <section class="hero" aria-labelledby="greeting"><div class="date" id="todayDate"></div><h2 id="greeting">Small promises.<br>Kept daily.</h2><p>Build a rhythm that supports your studies, strength, and peace of mind. Progress over perfection.</p><div class="progress-row"><span>Today's progress</span><strong id="progressLabel">0 of 7 complete</strong></div><div class="bar" role="progressbar" aria-label="Today's completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></section>
+<section class="compass" id="dailyCompass" aria-labelledby="compassTitle">
+<div class="compass-top"><div><div class="compass-kicker">YOUR NEXT MOVE</div><h3 id="compassTitle">What would help you most right now?</h3><p>Plan around the energy and time you actually have.</p></div><span class="compass-mark" aria-hidden="true">↗</span></div>
+<div class="compass-controls">
+<fieldset class="compass-field"><legend>Energy right now</legend><div class="choice-row"><button type="button" data-energy="low" aria-pressed="false">Low</button><button type="button" data-energy="steady" aria-pressed="true">Steady</button><button type="button" data-energy="high" aria-pressed="false">High</button></div></fieldset>
+<fieldset class="compass-field"><legend>Time available</legend><div class="choice-row"><button type="button" data-minutes="10" aria-pressed="false">10 min</button><button type="button" data-minutes="25" aria-pressed="true">25 min</button><button type="button" data-minutes="45" aria-pressed="false">45 min</button></div></fieldset>
+</div>
+<div class="compass-answer" aria-live="polite" aria-atomic="true"><div class="compass-answer-label"><span class="compass-pulse"></span><span id="moveType">A GOOD NEXT STEP</span></div><h4 id="moveTitle">Finding your next move…</h4><p id="moveReason">Your plan adapts to what's unfinished and how you're feeling.</p><button type="button" id="moveAction">Take me there ↗</button></div>
+<p class="compass-footnote">No streak pressure. The goal is one useful next step, not filling every minute.</p>
+</section>
 <section class="stats" aria-label="Your stats"><div class="stat"><div class="value" id="todayPercent">0%</div><div class="label">Today completed</div></div><div class="stat"><div class="value" id="streakValue">0 🔥</div><div class="label">Day streak · 5+ habits</div></div><div class="stat"><div class="value" id="weekValue">0%</div><div class="label">7-day average</div></div></section>
 <div class="section-head"><div><h3>Today's checklist</h3><p>Tick each habit as you complete it.</p></div><button class="small-btn" id="resetToday" type="button">Reset day</button></div>
 <section id="habits" class="habits" aria-label="Daily habits"></section>
@@ -265,7 +288,7 @@ let data=load();const today=todayKey();if(!data[today])data[today]={};let deferr
 const checkedCount=key=>HABITS.filter(h=>data[key]?.[h.id]===true).length;
 const pct=key=>Math.round(checkedCount(key)/HABITS.length*100);
 function streak(){let n=0,k=today;if(checkedCount(k)<5)k=shift(k,-1);while(checkedCount(k)>=5&&n<400){n++;k=shift(k,-1)}return n}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast("Storage is full. Export a backup and free some space.")}render()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast("Storage is full. Export a backup and free some space.")}render();window.dinchariyaRefreshCompass?.()}
 function render(){const n=checkedCount(today),p=pct(today);document.getElementById("todayDate").textContent=prettyDate(today);document.getElementById("progressLabel").textContent=n+" of "+HABITS.length+" complete";document.getElementById("progressFill").style.width=p+"%";document.getElementById("progressBar").setAttribute("aria-valuenow",p);document.getElementById("todayPercent").textContent=p+"%";document.getElementById("streakValue").textContent=streak()+" 🔥";let total=0;for(let i=0;i<7;i++)total+=checkedCount(shift(today,-i));document.getElementById("weekValue").textContent=Math.round(total/(7*HABITS.length)*100)+"%";
 const host=document.getElementById("habits");host.innerHTML="";HABITS.forEach(h=>{const done=!!data[today][h.id],label=document.createElement("label");label.className="habit"+(done?" done":"");const box=document.createElement("input");box.type="checkbox";box.className="check";box.checked=done;box.setAttribute("aria-label",h.title);box.addEventListener("change",()=>{data[today][h.id]=box.checked;save();if(box.checked&&checkedCount(today)===HABITS.length)toast("All seven habits completed. Brilliant work!");else if(box.checked&&checkedCount(today)===5)toast("5 habits done — today's streak goal reached!");});const copy=document.createElement("span");copy.className="habit-copy";const title=document.createElement("span");title.className="habit-title";title.textContent=h.title;const sub=document.createElement("span");sub.className="habit-sub";sub.textContent=h.sub;copy.append(title,document.createElement("br"),sub);const time=document.createElement("span");time.className="habit-time";time.textContent=h.time;label.append(box,copy,time);host.append(label)});
 const week=document.getElementById("week");week.innerHTML="";for(let i=6;i>=0;i--){const k=shift(today,-i),count=checkedCount(k),day=document.createElement("div");day.className="day"+(k===today?" today":"")+(count>=5?" complete":"");const dow=document.createElement("div");dow.className="dow";dow.textContent=new Date(k+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});const dot=document.createElement("div");dot.className="dot";dot.textContent=count===7?"✓":String(count);const pc=document.createElement("div");pc.className="pct";pc.textContent=pct(k)+"%";day.append(dow,dot,pc);week.append(day)}
@@ -293,13 +316,51 @@ function drawWeeklyChart(){
     col.append(value,track,label);host.append(col);
   }
 }
+/* Daily Compass recommends a next step from the user's energy, available time, habits and task deadlines. */
+(function(){
+const root=document.getElementById("dailyCompass");if(!root)return;
+let prefs={energy:"steady",minutes:25};const key="dinchariya-compass-v1";
+try{const p=JSON.parse(localStorage.getItem(key)||"{}");if(["low","steady","high"].includes(p.energy))prefs.energy=p.energy;if([10,25,45].includes(Number(p.minutes)))prefs.minutes=Number(p.minutes)}catch{}
+function choose(){root.querySelectorAll("[data-energy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.energy===prefs.energy)));root.querySelectorAll("[data-minutes]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.minutes)===prefs.minutes)))}
+function plan(){
+const open=tasks.filter(t=>!t.done),urgent=open.filter(t=>t.due&&t.due<=todayKey()).sort((a,b)=>(a.due||"").localeCompare(b.due||""));
+const missing=HABITS.filter(h=>!data[today]?.[h.id]),findHabit=id=>HABITS.find(h=>h.id===id&&!data[today]?.[id]);
+let title="",reason="",type="",target="#habits",chosen=null;
+if(urgent.length&&prefs.energy!=="low"){chosen=urgent[0];title=chosen.title;type=chosen.due<todayKey()?"CLEAR A BACKLOG":"PROTECT TODAY";reason=(chosen.due<todayKey()?"This task is overdue.":"This task is due today.")+" Give it your next focused block, then reassess.";target="#tasksTitle"}
+else if(prefs.energy==="low"){
+const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
+if(h){title=h.title;type="LOW-FRICTION RESET";reason="Keep the bar kind but real: "+h.sub+". Start small; you do not need to force a high-intensity session."}
+else if(open.length){chosen=open[0];title=chosen.title;type="GENTLE PROGRESS";reason="Your habits are checked. Give one task a gentle "+prefs.minutes+"-minute start.";target="#tasksTitle"}
+else{title="You have done enough for now";type="RECOVERY COUNTS";reason="Your habits are complete and no tasks are open. Take a proper break, eat, hydrate, or protect your sleep."}
+}else if(prefs.minutes===10){
+const h=findHabit("water")||findHabit("care")||findHabit("reset")||missing[0];
+if(h){title=h.title;type="TEN-MINUTE WIN";reason="Use this short window for one concrete action: "+h.sub.toLowerCase()+"."}
+else if(open.length){chosen=open[0];title=chosen.title;type="TEN-MINUTE START";reason="Do not try to finish everything. Make a useful first dent in this task.";target="#tasksTitle"}
+else{title="Reset and prepare";type="CLEAR THE DECK";reason="Your habits and task list are clear. Spend ten minutes preparing for tomorrow."}
+}else{
+const study=open.find(t=>/study|college|assignment|exam|revision|chapter|math|computer|bca/i.test((t.category||"")+" "+t.title));
+if(prefs.energy==="high"&&findHabit("move")){title="Workout or movement";type="USE YOUR MOMENTUM";reason="You have higher energy. Choose a focused session with good form, and leave room for recovery."}
+else if(study&&prefs.minutes>=25){chosen=study;title=study.title;type="FOCUS BLOCK";reason="Use "+prefs.minutes+" minutes for distraction-light study. Define a tiny finish line before starting.";target="#tasksTitle"}
+else if(findHabit("study")&&prefs.minutes>=25){title="Focused study";type="FOCUS BLOCK";reason="Pick one topic, study without distractions, then finish with a quick recall check."}
+else if(open.length){chosen=open[0];title=chosen.title;type="MAKE VISIBLE PROGRESS";reason="Give this task "+prefs.minutes+" minutes of undivided attention, then reassess.";target="#tasksTitle"}
+else if(missing.length){title=missing[0].title;type="KEEP YOUR RHYTHM";reason="Your task list is clear. Next unfinished routine step: "+missing[0].sub.toLowerCase()+"."}
+else{title="Close the loop on today";type="YOU ARE ON TRACK";reason="Your habits are complete and no tasks are open. Review tomorrow's priorities, then take a real break."}
+}
+document.getElementById("moveType").textContent=type;document.getElementById("moveTitle").textContent=title;document.getElementById("moveReason").textContent=reason;
+const action=document.getElementById("moveAction");action.textContent=chosen?"Open this task ↗":"Take me there ↗";action.dataset.target=target;action.dataset.taskId=chosen?chosen.id:"";
+}
+root.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>{prefs.energy=b.dataset.energy;choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
+root.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{prefs.minutes=Number(b.dataset.minutes);choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
+document.getElementById("moveAction").addEventListener("click",()=>{const b=document.getElementById("moveAction"),target=b.dataset.target||"#habits",id=b.dataset.taskId;if(target==="#tasksTitle"){taskFilter="open";renderTasks();document.querySelector('[aria-labelledby="tasksTitle"]')?.scrollIntoView({behavior:"smooth",block:"start"});const t=tasks.find(x=>String(x.id)===id);if(t){const row=[...document.querySelectorAll(".task-item")].find(el=>el.querySelector(".task-name")?.textContent===t.title);row?.setAttribute("tabindex","-1");row?.focus({preventScroll:true})}}else{document.getElementById("habits")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#habits .habit input:not(:checked)")?.focus({preventScroll:true})}});
+choose();plan();window.dinchariyaRefreshCompass=plan;
+})();
 /* Task manager: saved locally on this device */
 const TASK_KEY="dinchariya-tasks-v1";
 let tasks=[],taskFilter="all",editingTaskId=null;
 function loadTasks(){
   try{const parsed=JSON.parse(localStorage.getItem(TASK_KEY)||"[]");tasks=Array.isArray(parsed)?parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"):[]}catch{tasks=[]}
 }
-function saveTasks(){try{localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}catch{toast("Couldn't save tasks. Export your habit backup and free browser storage.")}renderTasks()}
+function saveTasks(){try{localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}catch{toast("Could not save tasks. Export your habit backup and free browser storage.")}renderTasks();window.dinchariyaRefreshCompass?.()}
 function renderTasks(){
   const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
   const openTasks=tasks.filter(t=>!t.done),done=tasks.length-openTasks.length;
