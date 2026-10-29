@@ -65,6 +65,16 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Kept the profile controls consistent after first-run onboarding; the Ayurveda restore control now appears immediately when that profile is selected.
 - Expanded JSON backups to include both profile histories, both routine definitions, active profile metadata, and tasks. Older history/tasks backups remain importable.
 - Routine save flows now stop and surface an error when local persistence fails instead of claiming the edit was saved. Import remains compatible with older exports containing only `history` and `tasks`; it merges profile history by date and tasks by ID, and restores routine definitions when present.
-- Bumped the service-worker cache to `dinchariya-v19` so installed clients fetch the updated app shell.
+- Bumped the service-worker cache to `dinchariya-v20` so installed clients fetch the updated app shell.
 - Re-ran static checks after the changes: inline JavaScript compiles, HTML IDs are unique, manifest JSON parses, prompt-based routine editor is absent, backup schema and legacy import paths exist, profile-scoped history remains in place, and seven deterministic schedule-status cases pass. Final static pass: 10/10 checks, 7/7 schedule cases.
 - Not tested in a real browser/device: actual modal interactions, responsive visual layout, export-download/import round trip, PWA cache update behavior, and account/auth/cloud behavior. Supabase work is explicitly deferred per the current instruction. The Vercel deployment-list check was blocked by team-scope authorization; no production merge or deployment is claimed here.
+
+
+## Reliability hardening update — 2026-10-29
+- Habit completion saves now report success/failure; on a storage write failure, the visible state is restored from the last persisted history rather than implying the change stuck.
+- Task saves keep a snapshot of the last persisted task list and restore it if localStorage writes fail.
+- Profile/routine settings writes attempt to restore previous settings if a write fails; routine edit/delete changes revert in memory when persistence fails. Profile switching and first-run profile selection now check the settings-save result.
+- Backup imports reject files larger than 5 MB and validate dates, history values, routine IDs/time intervals, task fields, and reasonable item-count limits before mutating data.
+- Backup import snapshots affected localStorage keys and in-memory state, then attempts rollback if any persistence step fails. Import now checks task, routine, and history save results.
+- Validation run after these changes: complete inline JavaScript syntax compilation passed; no duplicate HTML IDs; 10/10 targeted backup-validation cases passed (valid and invalid dates, invalid habit values, oversized history, invalid schedule intervals, duplicate routine IDs, and task validation).
+- Still open: local task/profile data are not yet namespaced by authenticated account on a shared browser; task deletion tombstones and habit conflict-resolution are cloud-sync issues and remain deferred. Real browser/device testing and end-to-end auth/sync testing remain unverified. These changes are not a release approval.
