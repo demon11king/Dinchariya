@@ -974,7 +974,7 @@ function initRoutineControls(){
    data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
    HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
    saveProfileState();profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
-   document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+   document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
    document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
    render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
  }));
