@@ -637,7 +637,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(Array.isArray(parsed.tasks)){
    const merged=new Map(tasks.map(t=>[t.id,t]));
    for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string"&&!Object.prototype.hasOwnProperty.call(deletedTasks,t.id))merged.set(t.id,{...merged.get(t.id),...t});
-   tasks=Array.from(merged.values());if(!saveTasks())throw Error("Could not persist imported tasks");
+   tasks=Array.from(merged.values()).filter(t=>!Object.prototype.hasOwnProperty.call(deletedTasks,t.id));if(!saveTasks())throw Error("Could not persist imported tasks");
   }
   data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
@@ -691,6 +691,7 @@ function loadTasks(strict=false){
     else tasks=parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string");
     const deletedRaw=readLocal(DELETED_TASKS_KEY);const deletedParsed=deletedRaw===null?{}:JSON.parse(deletedRaw);
     if(!deletedParsed||typeof deletedParsed!=="object"||Array.isArray(deletedParsed))throw Error("Invalid deleted task markers");
+    for(const [id,stamp] of Object.entries(deletedParsed))if(!id||id.length>200||typeof stamp!=="number"||!Number.isFinite(stamp)||stamp<0)throw Error("Invalid deleted task marker");
     deletedTasks=deletedParsed;
     tasks=tasks.filter(t=>!Object.prototype.hasOwnProperty.call(deletedTasks,t.id));
   }catch(error){if(strict)throw error;tasks=[];deletedTasks={};}
