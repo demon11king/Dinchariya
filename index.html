@@ -974,7 +974,12 @@ syncBtn.addEventListener("click",async()=>{
       user_id:currentUser.id,profile:activeProfile,day,habits:data[day],schema_version:1,updated_at:new Date().toISOString()
     }));
     const taskPayload=tasks.map(t=>localTaskToCloud(t,currentUser.id));
-    const tombstonePayload=remoteTaskRows.filter(row=>!row.deleted_at&&Object.prototype.hasOwnProperty.call(deletedTasks,String(row.id))).map(row=>({...row,deleted_at:new Date(Number(deletedTasks[String(row.id)])||Date.now()).toISOString(),updated_at:new Date().toISOString()}));
+    const tombstonePayload=remoteTaskRows.filter(row=>!row.deleted_at&&Object.prototype.hasOwnProperty.call(deletedTasks,String(row.id))).map(row=>({
+      id:String(row.id),user_id:currentUser.id,title:row.title,category:row.category||"Personal",due_date:row.due_date||null,
+      start_time:row.start_time||null,end_time:row.end_time||null,is_done:!!row.is_done,created_at:row.created_at,
+      updated_at:new Date().toISOString(),completed_at:row.completed_at||null,
+      deleted_at:new Date(Number(deletedTasks[String(row.id)])||Date.now()).toISOString(),schema_version:Number(row.schema_version)||1
+    }));
     if(habitPayload.length){
       const {error}=await supabaseClient.from("dinchariya_habit_days").upsert(habitPayload,{onConflict:"user_id,profile,day"});
       if(error)throw error;
