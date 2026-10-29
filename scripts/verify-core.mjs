@@ -145,4 +145,30 @@ assert.doesNotThrow(() => validatorContext.validateRoutine([{ id: "r1", title: "
 assert.throws(() => validatorContext.validateRoutine([{ id: "r1", title: "Study", startTime: "19:00", endTime: "18:00" }]), /Invalid routine time/);
 assert.throws(() => validatorContext.validateRoutine([{ id: "r1", title: "Study" }, { id: "r1", title: "Duplicate" }]), /Duplicate routine ID/);
 
+
+const taskEncoderSource = extractFunction(html, "localTaskToCloud");
+const taskEncoderContext = {};
+vm.runInNewContext(`${taskEncoderSource}; this.localTaskToCloud = localTaskToCloud;`, taskEncoderContext);
+const encodedTask = taskEncoderContext.localTaskToCloud({
+  id: "task-roundtrip", title: "Study", category: "Study", due: "2026-10-30",
+  startTime: "18:00", endTime: "19:00", done: false,
+  created: Date.parse("2026-10-29T10:00:00.000Z"),
+  updatedAt: Date.parse("2026-10-29T11:00:00.000Z"), completedAt: null
+}, "user-a");
+assert.equal(encodedTask.user_id, "user-a", "Cloud task payload must carry its authenticated owner");
+assert.equal(encodedTask.start_time, "18:00", "Task encoder must preserve start time");
+assert.equal(encodedTask.end_time, "19:00", "Task encoder must preserve end time");
+assert.equal(encodedTask.deleted_at, null, "Active task payload must not mark the task deleted");
+assert.equal(Date.parse(encodedTask.updated_at), Date.parse("2026-10-29T11:00:00.000Z"), "Task encoder must preserve update ordering");
+
+const syncStart = html.indexOf('syncBtn.addEventListener("click",async()=>{');
+assert.notEqual(syncStart, -1, "Expected sync handler");
+const syncEnd = html.indexOf("// Lightweight progressive disclosure", syncStart);
+assert.ok(syncEnd > syncStart, "Expected sync handler boundary");
+const syncHandler = html.slice(syncStart, syncEnd);
+assert.ok(syncHandler.includes("const syncUserId=currentUser.id,syncScope=localAccountScope,syncProfile=activeProfile"), "Sync must snapshot initiating identity");
+assert.ok(syncHandler.includes("const sameAccount=!!currentUser&&currentUser.id===syncUserId&&localAccountScope===syncScope&&activeProfile===syncProfile"), "Sync rollback must be limited to initiating identity");
+assert.ok((syncHandler.match(/assertSyncIdentity\(\)/g) || []).length >= 6, "Sync must re-check identity around asynchronous reads and writes");
+assert.ok(syncHandler.indexOf("assertSyncIdentity();") < syncHandler.indexOf("mergeHabitHistory(remoteHabits)"), "Identity must be checked before applying remote data locally");
+
 console.log(`Dinchariya core checks passed: ${inlineScripts.length} inline script(s), ${ids.length} unique IDs, cache ${cache}, ${required.length} feature guards.`);
