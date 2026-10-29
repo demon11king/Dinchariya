@@ -823,12 +823,12 @@ if(window.supabase?.createClient){
   supabaseClient.auth.getSession().then(({data,error})=>{
     if(error){setCloudStatus("Couldn't check your session. Your local data is still available.");return;}
     setAuthUI(data.session?.user||null);
-    setCloudStatus(data.session?.user ? "Signed in. Your local data is unchanged until you choose Sync now." : "Sign in to enable manual cloud sync. Local mode still works.");
+    setCloudStatus(data.session?.user ? "Signed in. This account has separate local data. Guest data stays on this device and is not uploaded automatically." : "Sign in to enable manual cloud sync. Local mode still works.");
   });
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
     setAuthUI(session?.user||null);
-    if(session?.user)setCloudStatus("Signed in. Review the first-sync merge before uploading or downloading data.");
-    else setCloudStatus("Signed out. Your local data remains on this device.");
+    if(session?.user)setCloudStatus("Signed in. Account-local data is isolated. Review the first-sync merge before choosing Sync now.");
+    else setCloudStatus("Signed out. Guest-mode data remains available on this device; account data stays separate.");
   });
 }else{
   setCloudStatus("Cloud sign-in library did not load. Your local data is still available; check your connection and reload.");
