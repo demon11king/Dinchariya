@@ -263,18 +263,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">Your daily rhythm</div><h1>Dinchariya</h1></div></div><button id="installBtn" class="hidden" type="button">＋ Install app</button></header>
 <nav class="top-nav" aria-label="Quick navigation"><a href="#habits">Today</a><a href="#tasksTitle">Tasks</a><a href="#week">Progress</a><a href="#dataTools">Data & settings</a></nav>
 <div class="content-column">
-<details class="fold-panel cloud-fold"><summary><span>Account & cloud sync</span><span class="fold-hint">Optional · sync across devices</span></summary>
-<section class="task-panel" id="cloudPanel" aria-labelledby="cloudTitle">
-  <div class="section-head" style="margin-top:0"><div><h3 id="cloudTitle">Cloud sync</h3><p id="cloudStatus" role="status">Your data stays on this device until you sign in and sync.</p></div></div>
-  <form id="authForm" class="task-form">
-    <input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email address" aria-label="Email address" required>
-    <input id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>
-    <button type="submit" id="authSubmit">Sign in</button>
-  </form>
-  <div class="task-tools"><span id="accountLabel" class="task-count">Not signed in</span><div class="task-filters"><button type="button" id="authModeBtn">Create account</button><button type="button" id="signOutBtn" class="hidden">Sign out</button></div></div>
-  <button type="button" id="syncBtn" class="hidden" style="width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:var(--accentText);font-weight:750">Sync now</button>
-</section>
-</details>
+
 <div class="dashboard-grid">
 <div class="dashboard-main">
 <section class="hero" aria-labelledby="greeting"><div class="date" id="todayDate"></div><h2 id="greeting">Small promises.<br>Kept daily.</h2><p>Build a rhythm that supports your studies, strength, and peace of mind. Progress over perfection.</p><div class="progress-row"><span>Today's progress</span><strong id="progressLabel">0 of 7 complete</strong></div><div class="bar" role="progressbar" aria-label="Today's completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></section>
@@ -316,6 +305,18 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   <div id="taskList" class="task-list"></div>
 </section>
 
+<details class="fold-panel cloud-fold"><summary><span>Account & cloud sync</span><span class="fold-hint">Optional · sync across devices</span></summary>
+<section class="task-panel" id="cloudPanel" aria-labelledby="cloudTitle">
+  <div class="section-head" style="margin-top:0"><div><h3 id="cloudTitle">Cloud sync</h3><p id="cloudStatus" role="status">Your data stays on this device until you sign in and sync.</p></div></div>
+  <form id="authForm" class="task-form">
+    <input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email address" aria-label="Email address" required>
+    <input id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>
+    <button type="submit" id="authSubmit">Sign in</button>
+  </form>
+  <div class="task-tools"><span id="accountLabel" class="task-count">Not signed in</span><div class="task-filters"><button type="button" id="authModeBtn">Create account</button><button type="button" id="signOutBtn" class="hidden">Sign out</button></div></div>
+  <button type="button" id="syncBtn" class="hidden" style="width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:var(--accentText);font-weight:750">Sync now</button>
+</section>
+</details>
 <div class="footer" id="dataTools"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
 </div>
