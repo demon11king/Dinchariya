@@ -934,7 +934,7 @@ syncBtn.addEventListener("click",async()=>{
 
 
 /* Profile selector, date navigator, editable custom routine and live clock */
-function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch(e){toast("Could not save routine settings. Export a backup first.");return false}}
+function saveProfileState(){const previousProfile=localStorage.getItem(PROFILE_KEY),previousCustom=localStorage.getItem(CUSTOM_HABITS_KEY);try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch(e){try{if(previousProfile===null)localStorage.removeItem(PROFILE_KEY);else localStorage.setItem(PROFILE_KEY,previousProfile);if(previousCustom===null)localStorage.removeItem(CUSTOM_HABITS_KEY);else localStorage.setItem(CUSTOM_HABITS_KEY,previousCustom)}catch{}toast("Could not save routine settings. Previous settings were restored where possible; free device storage and try again.");return false}}
 let lastScheduleMinute="";
 function updateClock(){
  const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
@@ -1007,20 +1007,25 @@ function initRoutineControls(){
   const st=document.getElementById("routineStart").value,et=document.getElementById("routineEnd").value;
   if((st&&!et)||(!st&&et)){toast("Choose both start and end times, or leave both blank.");return}
   if(st&&et&&et<=st){toast("End time must be later than start time. Overnight activities are not supported.");return}
-  const list=routineList(),old=list.find(h=>h.id===routineEditingId);
+  const list=routineList(),old=list.find(h=>h.id===routineEditingId),before=list.map(h=>({...h}));
   const item={id:old?.id||"custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),title:title.slice(0,80),sub:document.getElementById("routineDescription").value.trim().slice(0,140),time:document.getElementById("routineDisplayTime").value.trim().slice(0,40)||"Flexible",startTime:st,endTime:et,group:old?.group||"Custom"};
   if(old)Object.assign(old,item);else{if(activeProfile!=="custom"){toast("The preset routine can be edited but not expanded from this control.");return}CUSTOM_HABITS.push(item)}
-  if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS))}catch{toast("Could not save the routine. Free device storage and try again.");return}}
-  else if(!saveProfileState())return;
+  let routineSaved=false;
+  if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));routineSaved=true}catch{toast("Could not save the routine. Free device storage and try again.")}}
+  else routineSaved=saveProfileState();
+  if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
   HABITS=list;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
   refreshRoutineChoices(item.id);toast(old?"Activity updated.":"Activity added.");
  });
  document.getElementById("routineDelete").addEventListener("click",()=>{
   if(!routineEditingId)return;const list=routineList(),ix=list.findIndex(h=>h.id===routineEditingId);if(ix<0)return;
   const name=list[ix].title;if(!confirm('Remove "'+name.replace(/"/g,'\\"')+'" from this routine? Past completion records are retained but will not count toward this routine’s current totals.'))return;
+  const before=list.map(h=>({...h}));
   list.splice(ix,1);
-  if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS))}catch{toast("Could not save the routine.");return}}
-  else if(!saveProfileState())return;
+  let routineSaved=false;
+  if(activeProfile==="ayurveda"){try{localStorage.setItem("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));routineSaved=true}catch{toast("Could not save the routine. Free device storage and try again.")}}
+  else routineSaved=saveProfileState();
+  if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
   HABITS=list;render();drawWeeklyChart();refreshRoutineChoices();toast("Activity removed. Existing history is retained.");
  });
  routineModal.addEventListener("click",e=>{if(e.target===routineModal)closeRoutineEditor()});
@@ -1032,7 +1037,7 @@ function initRoutineControls(){
    activeProfile=chosen==="ayurveda"?"ayurveda":"custom";
    data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
    HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
-   saveProfileState();profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
+   if(!saveProfileState()){activeProfile=chosen==="ayurveda"?"custom":"ayurveda";HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;data=loadHistory(profileHistoryKey(activeProfile));profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
    document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
    document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
    render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
