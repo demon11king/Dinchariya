@@ -100,4 +100,22 @@ assert.equal(scheduleContext.getScheduleStatus("2026-10-30", "08:00", "09:00", f
 assert.equal(scheduleContext.getScheduleStatus("", "", "", false, fixedNow), "Flexible");
 assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "18:00", "19:00", true, fixedNow), "Completed");
 
+
+const dateValidatorSource = html.match(/const validDate=day=>[^;]+;/)?.[0];
+const taskValidatorSource = html.match(/const validateTasks=list=>[^\\n]+;/)?.[0];
+const routineValidatorSource = html.match(/const validateRoutine=list=>[^\\n]+;/)?.[0];
+assert.ok(dateValidatorSource && taskValidatorSource && routineValidatorSource, "Backup validators should be extractable for behavioral tests");
+const validatorContext = {};
+vm.runInNewContext(`${dateValidatorSource}; ${taskValidatorSource}; ${routineValidatorSource}; this.validDate=validDate; this.validateTasks=validateTasks; this.validateRoutine=validateRoutine;`, validatorContext);
+assert.equal(validatorContext.validDate("2024-02-29"), true, "Leap day should be accepted");
+assert.equal(validatorContext.validDate("2026-02-29"), false, "Impossible calendar dates should be rejected");
+assert.equal(validatorContext.validDate("2026-13-01"), false, "Invalid months should be rejected");
+assert.doesNotThrow(() => validatorContext.validateTasks([{ id: "t1", title: "Study", due: "2026-10-30", startTime: "18:00", endTime: "19:00" }]));
+assert.throws(() => validatorContext.validateTasks([{ id: "t1", title: "Study" }, { id: "t1", title: "Duplicate" }]), /Duplicate task ID/);
+assert.throws(() => validatorContext.validateTasks([{ id: "t2", title: "Study", due: "2026-02-30" }]), /Invalid task date/);
+assert.throws(() => validatorContext.validateTasks([{ id: "t3", title: "Study", startTime: "18:00" }]), /Invalid task time range|Scheduled task requires a date/);
+assert.doesNotThrow(() => validatorContext.validateRoutine([{ id: "r1", title: "Study", startTime: "18:00", endTime: "19:00" }]));
+assert.throws(() => validatorContext.validateRoutine([{ id: "r1", title: "Study", startTime: "19:00", endTime: "18:00" }]), /Invalid routine time/);
+assert.throws(() => validatorContext.validateRoutine([{ id: "r1", title: "Study" }, { id: "r1", title: "Duplicate" }]), /Duplicate routine ID/);
+
 console.log(`Dinchariya core checks passed: ${inlineScripts.length} inline script(s), ${ids.length} unique IDs, cache ${cache}, ${required.length} feature guards.`);
