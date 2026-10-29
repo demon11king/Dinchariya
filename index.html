@@ -940,7 +940,11 @@ syncBtn.addEventListener("click",async()=>{
   syncBusy=true;syncBtn.disabled=true;syncBtn.textContent="Syncing…";
   const localDataBefore=JSON.parse(JSON.stringify(data));
   const localTasksBefore=JSON.parse(JSON.stringify(tasks));const localDeletedTasksBefore={...deletedTasks};
+  let localSyncStorageBefore=null;
   try{
+    // Capture local persistence before any cloud writes so a later local failure can be rolled back.
+    const historyStorageKey=profileHistoryKey(activeProfile);
+    localSyncStorageBefore=Object.fromEntries([historyStorageKey,TASK_KEY,DELETED_TASKS_KEY].map(key=>[key,readLocal(key)]));
     setCloudStatus("Checking your cloud records…");
     const [habitResult,taskResult]=await Promise.all([
       supabaseClient.from("dinchariya_habit_days").select("day,profile,habits,schema_version,updated_at").eq("user_id",currentUser.id).eq("profile",activeProfile),
@@ -987,8 +991,11 @@ syncBtn.addEventListener("click",async()=>{
     drawWeeklyChart();renderTasks();
     setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Habit history and tasks were merged; saved deletions were applied to matching cloud tasks.");
   }catch(err){
-    data=localDataBefore;tasks=localTasksBefore;deletedTasks=localDeletedTasksBefore;try{writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}catch{}render();drawWeeklyChart();renderTasks();
-    setCloudStatus("Sync failed; local data is preserved. "+(err?.message||"Check connection and database permissions."));
+    let localRollbackFailed=false;
+    if(localSyncStorageBefore)for(const [key,value] of Object.entries(localSyncStorageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value);}catch{localRollbackFailed=true;}}
+    data=localDataBefore;tasks=localTasksBefore;deletedTasks=localDeletedTasksBefore;lastPersistedTasks=JSON.parse(JSON.stringify(localTasksBefore));
+    render();drawWeeklyChart();renderTasks();
+    setCloudStatus("Sync failed"+(localRollbackFailed?"; local storage rollback was incomplete":"; local changes were rolled back where possible")+". "+(err?.message||"Check connection and database permissions.")+" If a cloud write succeeded before the failure, retry sync to reconcile it.");
   }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
 });
 
