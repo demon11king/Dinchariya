@@ -1,4 +1,4 @@
-const CACHE = "dinchariya-v15";
+const CACHE = "dinchariya-v16";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
