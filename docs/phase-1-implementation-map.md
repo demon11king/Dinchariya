@@ -138,3 +138,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Import rollback now tracks failures while restoring prior storage keys and reports when rollback may be incomplete instead of claiming no partial changes were kept.
 - Service-worker cache advanced to `dinchariya-v30`.
 - Static syntax and source checks only; browser-based export/import and storage-failure tests remain outstanding.
+
+
+## Auth-session local data switching — 2026-10-29
+- Initial session resolution and auth state-change events now call `activateLocalAccount()` so guest/account storage scopes switch when the session changes.
+- Session lookup errors fail back to guest-mode local data; stale `getSession()` results are ignored if an auth event has already occurred.
+- This is a source-level fix. Real sign-in/sign-out, account A → account B, and browser storage-failure isolation checks remain unverified.
+- Service-worker cache advanced to `dinchariya-v31`.
