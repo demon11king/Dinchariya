@@ -42,6 +42,33 @@ for (const [label, pattern] of required) {
 }
 
 
+
+function extractArrowValidator(source, name) {
+  const marker = `const ${name}=`;
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, `Expected validator ${name}`);
+  const open = source.indexOf("{", start);
+  let depth = 0, quote = null, escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "\"" || ch === "'" || ch === "`") { quote = ch; continue; }
+    if (ch === "{") depth++;
+    if (ch === "}" && --depth === 0) {
+      let end = i + 1;
+      while (end < source.length && /[A-Za-z0-9_$]/.test(source[end])) end++;
+      if (source[end] === ";") end++;
+      return source.slice(start, end);
+    }
+  }
+  throw new Error(`Unclosed validator ${name}`);
+}
+
 function extractFunction(source, name) {
   const marker = `function ${name}(`;
   const start = source.indexOf(marker);
@@ -101,9 +128,9 @@ assert.equal(scheduleContext.getScheduleStatus("", "", "", false, fixedNow), "Fl
 assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "18:00", "19:00", true, fixedNow), "Completed");
 
 
-const dateValidatorSource = html.match(/const validDate=day=>[^;]+;/)?.[0];
-const taskValidatorSource = html.match(/const validateTasks=list=>[^\\n]+;/)?.[0];
-const routineValidatorSource = html.match(/const validateRoutine=list=>[^\\n]+;/)?.[0];
+const dateValidatorSource = extractArrowValidator(html, "validDate");
+const taskValidatorSource = extractArrowValidator(html, "validateTasks");
+const routineValidatorSource = extractArrowValidator(html, "validateRoutine");
 assert.ok(dateValidatorSource && taskValidatorSource && routineValidatorSource, "Backup validators should be extractable for behavioral tests");
 const validatorContext = {};
 vm.runInNewContext(`${dateValidatorSource}; ${taskValidatorSource}; ${routineValidatorSource}; this.validDate=validDate; this.validateTasks=validateTasks; this.validateRoutine=validateRoutine;`, validatorContext);
