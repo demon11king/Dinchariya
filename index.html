@@ -852,6 +852,7 @@ if(window.supabase?.createClient){
     setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");
   });
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    authStateEventSeen=true;
     // Switch local storage scope on every sign-in/sign-out/account-change event.
     // This callback only changes local app state; it does not issue another Supabase request.
     activateLocalAccount(session?.user||null);
