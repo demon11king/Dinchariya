@@ -1,0 +1,60 @@
+# Dinchariya Phase 1 — Implementation map and verification plan
+
+## Product rules agreed
+- Ayurveda and Custom profiles have separate routine progress/history.
+- Scheduled activities use fixed local times. If unfinished after the end time/date, they become overdue; they are never silently moved.
+- Save locally immediately. Cloud sync is best-effort and must not discard local changes when it fails.
+- Do not build reminders until scheduling, authentication, and sync pass their tests.
+- Work on `feature/profile-scheduling-foundation`; do not merge to `main` until release gates pass.
+
+## Dependency map
+1. **Profile model**: selected profile, editable routine definition, profile-specific history.
+2. **Activity/task model**: stable IDs, optional date and paired start/end times, completion state, edit/delete state.
+3. **Scheduling rules**: one shared status calculation for activity and task views; local timezone; fixed schedule; explicit overdue state.
+4. **Persistence**: local-first writes, profile-scoped history keys, backup/import compatibility, safe cloud merge and tombstones for deletions.
+5. **Authentication/sync**: account session, redirect handling, per-user row ownership, profile-scoped history, conflict handling, deletions.
+6. **Dashboard**: derive completion percentages and chart from the active profile's history and active routine definition.
+7. **Release gate**: syntax/static tests, logic tests, DB schema checks, deployed preview smoke tests on mobile/desktop, auth and sync end-to-end tests.
+
+## Current inspection findings
+- The app is a single `index.html` with inline JavaScript, localStorage, Supabase JS v2, and a service worker.
+- Routine editing and adding still use browser `prompt()` dialogs; replace these with an accessible form/modal.
+- Habit history previously used one shared localStorage key; profile-scoped keys and profile-scoped cloud rows are being introduced.
+- The original habit table key was `(user_id, day)`; the schema now includes a `profile` dimension and primary key `(user_id, profile, day)`.
+- Task deletion removes the task locally but cloud sync previously omitted deletion tombstones; this must be corrected before sync is described as reliable.
+- Sync is manual and requires confirmation; it must preserve local state on network/permission errors.
+- Signup and email confirmation are not yet end-to-end verified; redirect allowlist and password-security settings still need checking.
+- A READY Vercel deployment only proves deployment completion, not browser-level behavior.
+
+## Phase 1 implementation order
+1. Keep the existing branch isolated from production.
+2. Separate local history by profile and scope cloud history reads/writes by profile.
+3. Replace prompt-based routine editing with a proper modal/form: create/edit/remove, time validation, cancel without mutation, keyboard and mobile usability.
+4. Make local-first writes explicit and add robust deletion tombstones for tasks; sync deletions without resurrecting removed tasks.
+5. Fix date/schedule edge cases and make the dashboard graph reflect the selected profile.
+6. Verify authentication and cloud synchronization; fix only observed failures and report any configuration requiring owner action.
+7. Deploy preview, run smoke tests, inspect responsive UI, and only then consider a PR/merge.
+
+## Test plan and release gates
+### Automated/static
+- Compile the complete inline JavaScript.
+- Check required DOM IDs, event listeners, and unique IDs.
+- Validate schedule statuses: before start, at start, before end, at end, past date, future date, completed, flexible, invalid/incomplete time pairs.
+- Verify profile switch saves current history and loads the other profile without overlap.
+- Verify old `dinchariya-tracker-v1` history migrates to Custom without deleting the old key.
+- Verify cloud query/upsert includes profile and uses `user_id,profile,day` conflict target.
+- Validate JSON manifest and service-worker cache version.
+
+### Manual/browser
+- Fresh install: onboarding opens once, each profile choice loads correct routine/history.
+- Returning install: no onboarding interruption; prior Custom history remains intact.
+- Switch profiles repeatedly, check off activities in both, refresh, and confirm each history is preserved independently.
+- Add/edit/remove a routine activity; cancel a form; try blank title, invalid time, one-sided time, and end-before-start.
+- Test today, past date, future date, and returning to today; verify no date drift at midnight.
+- Add/edit/complete/delete tasks, including scheduled and flexible tasks; refresh and verify persistence.
+- Test graph and layout at narrow mobile width and desktop width; check keyboard focus and empty states.
+- Signup, confirmation link, sign-in, sign-out, expired session, failed network, sync cancel, sync retry, and account isolation.
+- Confirm deletion on one device is not resurrected by another device after sync.
+
+## Release gate
+Do not merge to `main` until profile isolation, local persistence, task deletion sync, auth, cloud sync, and mobile/desktop smoke tests have evidence of passing. If browser testing cannot be run in this environment, label those checks **unverified** and request a real-device test rather than claiming success.
