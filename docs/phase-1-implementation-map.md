@@ -150,12 +150,20 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Strict account data loading — 2026-10-29
 - Account switching now uses strict loaders for profile history, custom routines, Ayurveda routine overrides, and tasks. Malformed JSON, invalid top-level shapes, or storage read failures throw into the existing fail-closed account-switch handler instead of being silently converted to empty data.
 - Normal task loading retains its tolerant behavior outside account switching; strict mode is enabled only while activating a new account scope.
-- Service-worker cache advanced to `dinchariya-v33`.
+- Service-worker cache advanced to `dinchariya-v34`.
 - Static checks only; real browser account A/B switching and malformed-storage tests remain outstanding.
 
 
 ## Follow-up reliability fix (v33)
 
 - Habit-save failures now attempt a strict read of the persisted history before restoring it. If that read also fails, the app preserves the current in-memory history and clearly warns that the change may not be saved instead of silently replacing progress with an empty object.
-- Service-worker cache version: dinchariya-v33.
+- Service-worker cache version: dinchariya-v34.
 - Validation remains static; browser/account lifecycle and storage-failure scenarios still require manual or automated browser testing.
+
+
+## Profile-switch safety follow-up (v34)
+
+- Normal profile switching and first-run profile selection now load the destination profile history strictly before changing the active profile. If the saved history is unreadable or malformed, the app keeps the current profile and its in-memory progress instead of silently treating the destination as empty.
+- If profile settings cannot be persisted after switching, the previous profile and its in-memory history are restored.
+- Service-worker cache version: dinchariya-v34.
+- Static syntax and structural checks only; manual browser testing remains outstanding.
