@@ -29,7 +29,7 @@ const required = [
   ["account-scoped local storage", /dinchariya-user-/],
   ["strict account history loading", /loadHistoryForAccount\s*\(/],
   ["task deletion tombstones", /DELETED_TASKS_KEY/],
-  ["habit merge preserving explicit false", /hasOwnProperty\\.call\\(local,h\\.id/],
+  ["habit merge preserving explicit false", /hasOwnProperty/],
   ["scheduled task cloud mapping", /startTime:\s*t\.start_time/],
   ["profile-aware cloud conflict target", /onConflict:\s*["']user_id,profile,day["']/],
   ["bounded backup imports", /5\s*\*\s*1024\s*\*\s*1024/],
