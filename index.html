@@ -671,6 +671,29 @@ function loadTasks(){
   try{const parsed=JSON.parse(readLocal(TASK_KEY)||"[]");tasks=Array.isArray(parsed)?parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"):[]}catch{tasks=[]}
   lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
 }
+function activateLocalAccount(user){
+ const nextScope=user?.id||"guest";
+ if(nextScope===localAccountScope)return;
+ localAccountScope=nextScope;
+ activeProfile=readLocal(PROFILE_KEY)==="ayurveda"?"ayurveda":"custom";
+ data=loadHistory(profileHistoryKey(activeProfile));
+ if(!data[today])data[today]={};
+ CUSTOM_HABITS=[];
+ try{const saved=JSON.parse(readLocal(CUSTOM_HABITS_KEY)||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
+ if(!readLocal(CUSTOM_HABITS_KEY)&&localAccountScope==="guest"&&Object.keys(data).some(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
+ AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
+ try{const edited=JSON.parse(readLocal("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
+ HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+ loadTasks();
+ const profileSelect=document.getElementById("profileSelect");
+ if(profileSelect)profileSelect.value=activeProfile;
+ const note=document.getElementById("profileNote");
+ if(note)note.textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+ const edit=document.getElementById("editRoutineBtn");if(edit)edit.textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+ const add=document.getElementById("addHabitBtn");if(add)add.classList.toggle("hidden",activeProfile!=="custom");
+ const restore=document.getElementById("restoreAyurvedaBtn");if(restore)restore.classList.toggle("hidden",activeProfile!=="ayurveda");
+ render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
+}
 function saveTasks(){try{writeLocal(TASK_KEY,JSON.stringify(tasks));lastPersistedTasks=JSON.parse(JSON.stringify(tasks));renderTasks();window.dinchariyaRefreshCompass?.();return true}catch{tasks=JSON.parse(JSON.stringify(lastPersistedTasks));renderTasks();window.dinchariyaRefreshCompass?.();toast("Could not save that task change. Your last saved task list was restored; free device storage and try again.");return false}}
 function renderTasks(){
   const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
@@ -785,6 +808,7 @@ const signOutBtn = document.getElementById("signOutBtn");
 const syncBtn = document.getElementById("syncBtn");
 function setCloudStatus(message){ if(cloudStatus) cloudStatus.textContent=message; }
 function setAuthUI(user){
+  activateLocalAccount(user||null);
   currentUser=user||null;
   document.getElementById("accountLabel").textContent=user ? ("Signed in: "+(user.email||"account")) : "Not signed in";
   authForm.classList.toggle("hidden",!!user);
