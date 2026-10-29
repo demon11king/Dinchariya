@@ -191,3 +191,8 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Sync failure recovery (v38)
 - Manual sync now snapshots the active profile history, local task list, and deletion markers before attempting cloud operations. If any later step fails, it attempts to restore those local storage values and resets the in-memory task snapshot before showing an honest recovery message.
 - Cloud writes still cannot be rolled back atomically from the browser; if one remote write succeeds and another fails, retrying sync is the reconciliation path. Browser end-to-end tests remain outstanding.
+
+
+## Tombstone upsert correction (v39)
+- Task deletion sync now constructs the tombstone upsert with the authenticated `user_id` and the task columns required by the table instead of spreading a selected row that omitted `user_id`. This avoids a likely insert/upsert constraint failure when propagating deletion markers.
+- This is a static code correction; the actual Supabase request still requires browser/account end-to-end verification.
