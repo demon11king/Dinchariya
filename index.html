@@ -839,12 +839,15 @@ if(window.supabase?.createClient){
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
+  let authStateEventSeen=false;
   supabaseClient.auth.getSession().then(({data,error})=>{
+    if(authStateEventSeen)return;
     if(error){activateLocalAccount(null);setAuthUI(null);setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");return;}
     activateLocalAccount(data.session?.user||null);
     setAuthUI(data.session?.user||null);
     setCloudStatus(data.session?.user ? "Signed in. This account has separate local data. Guest data stays on this device and is not uploaded automatically." : "Sign in to enable manual cloud sync. Local mode still works.");
   }).catch(()=>{
+    if(authStateEventSeen)return;
     activateLocalAccount(null);setAuthUI(null);
     setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");
   });
