@@ -932,7 +932,8 @@ function localTaskToCloud(t,userId){
     completed_at:t.completedAt||null,deleted_at:null,schema_version:1};
 }
 function cloudTaskToLocal(t){
-  return {id:String(t.id),title:t.title,category:t.category||"Personal",due:t.due_date||"",done:!!t.is_done,
+  return {id:String(t.id),title:t.title,category:t.category||"Personal",due:t.due_date||"",
+    startTime:t.start_time||"",endTime:t.end_time||"",done:!!t.is_done,
     created:Date.parse(t.created_at)||Date.now(),updatedAt:Date.parse(t.updated_at)||Date.now(),completedAt:t.completed_at||null};
 }
 syncBtn.addEventListener("click",async()=>{
