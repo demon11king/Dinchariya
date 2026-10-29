@@ -982,7 +982,7 @@ syncBtn.addEventListener("click",async()=>{
 
 
 /* Profile selector, date navigator, editable custom routine and live clock */
-function saveProfileState(){const previousProfile=readLocal(PROFILE_KEY),previousCustom=readLocal(CUSTOM_HABITS_KEY);try{writeLocal(PROFILE_KEY,activeProfile);writeLocal(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch(e){try{if(previousProfile===null)removeLocal(PROFILE_KEY);else writeLocal(PROFILE_KEY,previousProfile);if(previousCustom===null)removeLocal(CUSTOM_HABITS_KEY);else writeLocal(CUSTOM_HABITS_KEY,previousCustom)}catch{}toast("Could not save routine settings. Previous settings were restored where possible; free device storage and try again.");return false}}
+function saveProfileState(){let previousProfile,previousCustom;try{previousProfile=readLocal(PROFILE_KEY);previousCustom=readLocal(CUSTOM_HABITS_KEY)}catch{toast("Could not read routine settings from device storage. Nothing was changed; check storage access and try again.");return false}try{writeLocal(PROFILE_KEY,activeProfile);writeLocal(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch{try{if(previousProfile===null)removeLocal(PROFILE_KEY);else writeLocal(PROFILE_KEY,previousProfile);if(previousCustom===null)removeLocal(CUSTOM_HABITS_KEY);else writeLocal(CUSTOM_HABITS_KEY,previousCustom)}catch{}toast("Could not save routine settings. Previous settings were restored where possible; free device storage and try again.");return false}}
 let lastScheduleMinute="";
 function updateClock(){
  const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
@@ -1013,7 +1013,7 @@ function initRoutineControls(){
  profile.addEventListener("change",()=>setProfile(profile.value));
  document.getElementById("restoreAyurvedaBtn").addEventListener("click",()=>{
  if(!confirm("Restore the original Ayurveda routine? Your edited version will be replaced."))return;
- const before=AYURVEDA_HABITS.map(h=>({...h})),savedBefore=readLocal("dinchariya-ayurveda-custom-v1");
+ const before=AYURVEDA_HABITS.map(h=>({...h}));let savedBefore;try{savedBefore=readLocal("dinchariya-ayurveda-custom-v1")}catch{toast("Could not read the saved routine from device storage. Nothing was changed.");return;}
  AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
  try{removeLocal("dinchariya-ayurveda-custom-v1");}
  catch{AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...before);HABITS=AYURVEDA_HABITS;try{if(savedBefore!==null)writeLocal("dinchariya-ayurveda-custom-v1",savedBefore)}catch{}toast("Could not restore the template because device storage is unavailable. Your previous routine was restored where possible.");return;}
