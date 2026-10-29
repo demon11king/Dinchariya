@@ -87,3 +87,9 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Static checks: inline JavaScript syntax passes; no duplicate HTML IDs; the account scope is activated through auth UI updates; storage access is routed through the scoped wrappers; three targeted key-separation checks pass.
 - Compatibility note: pre-existing guest data remains under the old keys and is available in guest mode (sign out to return to it). It is not automatically imported into an account. A deliberate, reviewed import/migration flow should be added if the user wants to transfer that data.
 - Still unverified: real browser testing of session transitions, same-device multi-account switching, and sync behavior. Cloud deletion tombstones and habit conflict resolution remain deferred because Supabase work is on hold.
+
+## Failed backup-import rollback rendering — 2026-10-29
+- Fixed a rollback gap: when an import changed in-memory profile/task/history state and a later persistence step failed, the catch path restored memory but could leave the screen showing the partially imported state.
+- Rollback now restores the profile selector, profile guidance text, routine action visibility/labels, and redraws habits, weekly progress, tasks, and the compass from restored in-memory state.
+- Service-worker cache bumped to v22 so installed clients can receive the updated page.
+- Source-level checks confirm the rollback UI restoration is present, all app-owned storage access still goes through scoped wrappers, and manifest.json parses. These checks do not replace browser tests; forced-storage-failure import rollback remains unverified in a real browser.
