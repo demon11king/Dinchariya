@@ -152,6 +152,36 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* Mobile command dock — app-like navigation with safe-area support */
+.mobile-dock{display:none}
+@media(max-width:700px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .app{padding-bottom:28px}
+  .top-nav{display:none}
+  .mobile-dock{
+    position:fixed;z-index:30;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+    padding:7px;background:#111820eF;border:1px solid #ffffff18;border-radius:21px;
+    box-shadow:0 15px 45px #0008;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+  }
+  .mobile-dock a{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:8px 2px 7px;border-radius:14px;text-decoration:none;color:#9aa8b7;
+    font-size:.67rem;font-weight:650;line-height:1.1;transition:background .18s,color .18s
+  }
+  .mobile-dock .dock-icon{font-size:1.05rem;line-height:1.1}
+  .mobile-dock a[aria-current="page"]{background:#20372f;color:#b8f5d8;box-shadow:inset 0 0 0 1px #9be9c11c}
+  .mobile-dock a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #habits,#tasksTitle,#week,#dataTools{scroll-margin-top:18px}
+  .section-head{gap:8px}
+  .section-head p{max-width:270px}
+}
+@media(max-width:360px){
+  .mobile-dock{left:7px;right:7px;gap:2px;padding:6px}
+  .mobile-dock a{font-size:.62rem}
+}
+
 </style>
 </head>
 <body>
@@ -196,7 +226,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 
 <div class="footer" id="dataTools"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
-</main><div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main><nav class="mobile-dock" aria-label="Main navigation">
+  <a href="#habits" aria-current="page"><span class="dock-icon" aria-hidden="true">⌂</span><span>Today</span></a>
+  <a href="#tasksTitle"><span class="dock-icon" aria-hidden="true">☷</span><span>Tasks</span></a>
+  <a href="#week"><span class="dock-icon" aria-hidden="true">↗</span><span>Progress</span></a>
+  <a href="#dataTools"><span class="dock-icon" aria-hidden="true">•••</span><span>More</span></a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const HABITS=[
@@ -438,7 +474,22 @@ syncBtn.addEventListener("click",async()=>{
     summary.innerHTML='<span>Consistency graph</span><span class="fold-hint">Last 7 days</span>';
     graph.parentNode.insertBefore(details,graph);details.append(summary,graph);
   }
-  document.querySelectorAll(".top-nav a").forEach(link=>link.addEventListener("click",()=>{const target=document.querySelector(link.getAttribute("href"));const parent=target&&target.closest("details");if(parent)parent.open=true;}));
+  document.querySelectorAll(".top-nav a,.mobile-dock a").forEach(link=>link.addEventListener("click",()=>{
+    const target=document.querySelector(link.getAttribute("href"));
+    const parent=target&&target.closest("details");if(parent)parent.open=true;
+    document.querySelectorAll(".mobile-dock a").forEach(a=>{a.removeAttribute("aria-current");});
+    if(link.closest(".mobile-dock"))link.setAttribute("aria-current","page");
+  }));
+  const dockLinks=[...document.querySelectorAll(".mobile-dock a")];
+  if("IntersectionObserver" in window&&dockLinks.length){
+    const dockObserver=new IntersectionObserver(entries=>{
+      const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(!visible)return;
+      const href="#"+visible.target.id;
+      dockLinks.forEach(a=>{if(a.getAttribute("href")===href)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+    },{rootMargin:"-18% 0px -62% 0px",threshold:[0,.2,.5]});
+    ["habits","tasksTitle","week","dataTools"].forEach(id=>{const el=document.getElementById(id);if(el)dockObserver.observe(el);});
+  }
   const footer=document.querySelector(".footer");
   if(footer){
     const details=document.createElement("details");details.className="fold-panel backup-fold";
