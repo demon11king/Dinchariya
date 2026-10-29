@@ -776,7 +776,7 @@ function renderTasks(){
     main.append(name,meta);
     const actions=document.createElement("div");actions.className="task-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.setAttribute("aria-label","Edit task "+t.title);edit.addEventListener("click",()=>startEditTask(t.id));
-    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?')){tasks=tasks.filter(x=>x.id!==t.id);if(saveTasks()){if(editingTaskId===t.id)resetTaskForm();toast("Task deleted.")}}});
+    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(!confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?'))return;const oldMarker=deletedTasks[t.id];deletedTasks[t.id]=Date.now();try{writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}catch{if(oldMarker===undefined)delete deletedTasks[t.id];else deletedTasks[t.id]=oldMarker;toast("Could not save the deletion marker. Task was not deleted.");return;}tasks=tasks.filter(x=>x.id!==t.id);if(saveTasks()){if(editingTaskId===t.id)resetTaskForm();toast("Task deleted. Deletion will sync to your account.");}else{if(oldMarker===undefined)delete deletedTasks[t.id];else deletedTasks[t.id]=oldMarker;try{writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}catch{} }});
     actions.append(edit,del);row.append(check,main,actions);host.append(row);
   });
 }
