@@ -1079,7 +1079,7 @@ function initRoutineControls(){
   const before=list.map(h=>({...h}));
   list.splice(ix,1);
   let routineSaved=false;
-  if(activeProfile==="ayurveda"){try{writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));routineSaved=true}catch{toast("Could not save the routine. Free device storage and try again.")}}
+  if(activeProfile==="ayurveda")routineSaved=saveAyurvedaRoutine(before);
   else routineSaved=saveProfileState();
   if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
   HABITS=list;render();drawWeeklyChart();refreshRoutineChoices();toast("Activity removed. Existing history is retained.");
