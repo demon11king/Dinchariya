@@ -938,6 +938,11 @@ function cloudTaskToLocal(t){
 }
 syncBtn.addEventListener("click",async()=>{
   if(!supabaseClient||!currentUser||syncBusy)return;
+  const syncUserId=currentUser.id,syncScope=localAccountScope,syncProfile=activeProfile;
+  const assertSyncIdentity=()=>{
+    if(!currentUser||currentUser.id!==syncUserId||localAccountScope!==syncScope||activeProfile!==syncProfile)
+      throw Error("Account or profile changed during sync. No further local changes were applied; retry sync for the currently selected account.");
+  };
   syncBusy=true;syncBtn.disabled=true;syncBtn.textContent="Syncing…";
   const localDataBefore=JSON.parse(JSON.stringify(data));
   const localTasksBefore=JSON.parse(JSON.stringify(tasks));const localDeletedTasksBefore={...deletedTasks};
@@ -953,11 +958,13 @@ syncBtn.addEventListener("click",async()=>{
     ]);
     if(habitResult.error)throw habitResult.error;
     if(taskResult.error)throw taskResult.error;
+    assertSyncIdentity();
     const remoteHabits=habitResult.data||[],remoteTaskRows=taskResult.data||[],remoteTasks=remoteTaskRows.filter(t=>!t.deleted_at);
     const localHabitDays=Object.keys(data).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
     if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\n\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks, "+Object.keys(deletedTasks).length+" deletion markers\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" active tasks\n\nProceed with a conservative merge? Explicit local unchecked habits are preserved, matching tasks use the newer timestamp, and saved deletion markers prevent deleted tasks from reappearing.")){
       setCloudStatus("Sync cancelled. No cloud records were changed.");return;
     }
+    assertSyncIdentity();
     mergeHabitHistory(remoteHabits);
     for(const row of remoteTaskRows)if(row.deleted_at){const stamp=Date.parse(row.deleted_at)||Date.parse(row.updated_at)||Date.now();deletedTasks[String(row.id)]=Math.max(Number(deletedTasks[String(row.id)])||0,stamp);}
     const taskMap=new Map();
@@ -981,27 +988,38 @@ syncBtn.addEventListener("click",async()=>{
       updated_at:new Date().toISOString(),completed_at:row.completed_at||null,
       deleted_at:new Date(Number(deletedTasks[String(row.id)])||Date.now()).toISOString(),schema_version:Number(row.schema_version)||1
     }));
+    assertSyncIdentity();
     if(habitPayload.length){
       const {error}=await supabaseClient.from("dinchariya_habit_days").upsert(habitPayload,{onConflict:"user_id,profile,day"});
       if(error)throw error;
+      assertSyncIdentity();
     }
     if(tombstonePayload.length){
       const {error}=await supabaseClient.from("dinchariya_tasks").upsert(tombstonePayload,{onConflict:"id"});
       if(error)throw error;
+      assertSyncIdentity();
     }
     if(taskPayload.length){
       const {error}=await supabaseClient.from("dinchariya_tasks").upsert(taskPayload,{onConflict:"id"});
       if(error)throw error;
+      assertSyncIdentity();
     }
+    assertSyncIdentity();
     if(!save()||!saveTasks())throw Error("Cloud sync completed partially but local persistence failed. Retry sync after checking device storage.");
     drawWeeklyChart();renderTasks();
     setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Habit history and tasks were merged; saved deletions were applied to matching cloud tasks.");
   }catch(err){
-    let localRollbackFailed=false;
-    if(localSyncStorageBefore)for(const [key,value] of Object.entries(localSyncStorageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value);}catch{localRollbackFailed=true;}}
-    data=localDataBefore;tasks=localTasksBefore;deletedTasks=localDeletedTasksBefore;lastPersistedTasks=JSON.parse(JSON.stringify(localTasksBefore));
-    render();drawWeeklyChart();renderTasks();
-    setCloudStatus("Sync failed"+(localRollbackFailed?"; local storage rollback was incomplete":"; local changes were rolled back where possible")+". "+(err?.message||"Check connection and database permissions.")+" If a cloud write succeeded before the failure, retry sync to reconcile it.");
+    const sameAccount=!!currentUser&&currentUser.id===syncUserId&&localAccountScope===syncScope&&activeProfile===syncProfile;
+    if(sameAccount){
+      let localRollbackFailed=false;
+      if(localSyncStorageBefore)for(const [key,value] of Object.entries(localSyncStorageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value);}catch{localRollbackFailed=true;}}
+      data=localDataBefore;tasks=localTasksBefore;deletedTasks=localDeletedTasksBefore;lastPersistedTasks=JSON.parse(JSON.stringify(localTasksBefore));
+      render();drawWeeklyChart();renderTasks();
+      setCloudStatus("Sync failed"+(localRollbackFailed?"; local storage rollback was incomplete":"; local changes were rolled back where possible")+". "+(err?.message||"Check connection and database permissions.")+" If a cloud write succeeded before the failure, retry sync to reconcile it.");
+    }else{
+      setCloudStatus("Sync stopped because the signed-in account or active profile changed. The newly selected account's local data was left untouched. Retry sync if needed.");
+      render();drawWeeklyChart();renderTasks();
+    }
   }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
 });
 
