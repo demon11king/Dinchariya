@@ -599,6 +599,10 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(hasHistories){for(const p of ["custom","ayurveda"])if(parsed.histories[p]!==undefined)validateHistory(parsed.histories[p]);}else validateHistory(legacy);
   if(parsed.routines?.custom!==undefined)validateRoutine(parsed.routines.custom);if(parsed.routines?.ayurveda!==undefined)validateRoutine(parsed.routines.ayurveda);if(parsed.tasks!==undefined)validateTasks(parsed.tasks);
   if(!confirm("Import this backup? Profile histories will be merged by date, tasks by ID, and included routine definitions will replace the matching routines."))return;
+  const importKeys=[profileHistoryKey("custom"),profileHistoryKey("ayurveda"),PROFILE_KEY,CUSTOM_HABITS_KEY,"dinchariya-ayurveda-custom-v1",TASK_KEY];
+  const storageBefore=Object.fromEntries(importKeys.map(k=>[k,localStorage.getItem(k)]));
+  const memoryBefore={data:JSON.parse(JSON.stringify(data)),tasks:JSON.parse(JSON.stringify(tasks)),custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h})),profile:activeProfile};
+  try{
   if(hasHistories){
    for(const profileName of ["custom","ayurveda"]){
     const incoming=parsed.histories[profileName];
@@ -624,7 +628,14 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
   saveProfileState();save();drawWeeklyChart();renderTasks();
   toast("Backup imported. Profile histories, routines, and tasks have been restored.");
- }catch(err){toast("Could not import this backup. Check that it is a valid Dinchariya export.");}
+  }catch(importError){
+   for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}
+   data=memoryBefore.data;tasks=memoryBefore.tasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
+   CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
+   activeProfile=memoryBefore.profile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+   throw importError;
+  }
+ }catch(err){toast("Could not import this backup. No partial changes were kept; check the backup and available device storage.");}
  finally{e.target.value="";}
 });
 document.getElementById("installHelp").addEventListener("click",()=>toast("After the site is deployed, open it in Chrome, tap ⋮, then Add to Home screen or Install app."));
@@ -1032,12 +1043,12 @@ function initRoutineControls(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!routineModal.classList.contains("hidden"))closeRoutineEditor()});
  updateClock();setInterval(updateClock,1000);
  document.querySelectorAll("[data-welcome-profile]").forEach(button=>button.addEventListener("click",()=>{
-   const chosen=button.dataset.welcomeProfile;
+   const chosen=button.dataset.welcomeProfile,previousProfile=activeProfile;
    try{localStorage.setItem(profileHistoryKey(activeProfile),JSON.stringify(data));}catch{toast("Could not save the current profile history. Export a backup first.");return;}
    activeProfile=chosen==="ayurveda"?"ayurveda":"custom";
    data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
    HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
-   if(!saveProfileState()){activeProfile=chosen==="ayurveda"?"custom":"ayurveda";HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;data=loadHistory(profileHistoryKey(activeProfile));profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
+   if(!saveProfileState()){activeProfile=previousProfile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;data=loadHistory(profileHistoryKey(activeProfile));profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
    document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
    document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
    render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
