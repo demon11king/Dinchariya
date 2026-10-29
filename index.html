@@ -52,6 +52,16 @@
 <body>
 <main class="app">
 <header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">Your daily rhythm</div><h1>Dinchariya</h1></div></div><button id="installBtn" class="hidden" type="button">＋ Install app</button></header>
+<section class="task-panel" id="cloudPanel" aria-labelledby="cloudTitle">
+  <div class="section-head" style="margin-top:0"><div><h3 id="cloudTitle">Cloud sync</h3><p id="cloudStatus" role="status">Your data stays on this device until you sign in and sync.</p></div></div>
+  <form id="authForm" class="task-form">
+    <input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email address" aria-label="Email address" required>
+    <input id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" required>
+    <button type="submit" id="authSubmit">Sign in</button>
+  </form>
+  <div class="task-tools"><span id="accountLabel" class="task-count">Not signed in</span><div class="task-filters"><button type="button" id="authModeBtn">Create account</button><button type="button" id="signOutBtn" class="hidden">Sign out</button></div></div>
+  <button type="button" id="syncBtn" class="hidden" style="width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:var(--accentText);font-weight:750">Sync now</button>
+</section>
 <section class="hero" aria-labelledby="greeting"><div class="date" id="todayDate"></div><h2 id="greeting">Small promises.<br>Kept daily.</h2><p>Build a rhythm that supports your studies, strength, and peace of mind. Progress over perfection.</p><div class="progress-row"><span>Today's progress</span><strong id="progressLabel">0 of 7 complete</strong></div><div class="bar" role="progressbar" aria-label="Today's completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></section>
 <section class="stats" aria-label="Your stats"><div class="stat"><div class="value" id="todayPercent">0%</div><div class="label">Today completed</div></div><div class="stat"><div class="value" id="streakValue">0 🔥</div><div class="label">Day streak · 5+ habits</div></div><div class="stat"><div class="value" id="weekValue">0%</div><div class="label">7-day average</div></div></section>
 <div class="section-head"><div><h3>Today's checklist</h3><p>Tick each habit as you complete it.</p></div><button class="small-btn" id="resetToday" type="button">Reset day</button></div>
@@ -81,6 +91,7 @@
 <div class="footer"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
 </main><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const HABITS=[
 {id:"wake",title:"Wake up on time",sub:"Aim for a steady morning start",time:"7:00 AM",group:"Morning"},
@@ -169,6 +180,138 @@ document.getElementById("taskForm").addEventListener("submit",e=>{
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
 loadTasks();renderTasks();
 
+
+// Supabase auth + cautious manual sync. Only a publishable key is used in the browser.
+const SUPABASE_URL = "https://qzbwmfcktkonvsihtvgs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BrKQnu-bprtmibxJ9ADe9w_0uVWv1Vi";
+let supabaseClient = null, authMode = "signin", currentUser = null, syncBusy = false;
+const cloudStatus = document.getElementById("cloudStatus");
+const authForm = document.getElementById("authForm");
+const authSubmit = document.getElementById("authSubmit");
+const authModeBtn = document.getElementById("authModeBtn");
+const signOutBtn = document.getElementById("signOutBtn");
+const syncBtn = document.getElementById("syncBtn");
+function setCloudStatus(message){ if(cloudStatus) cloudStatus.textContent=message; }
+function setAuthUI(user){
+  currentUser=user||null;
+  document.getElementById("accountLabel").textContent=user ? ("Signed in: "+(user.email||"account")) : "Not signed in";
+  authForm.classList.toggle("hidden",!!user);
+  signOutBtn.classList.toggle("hidden",!user);
+  syncBtn.classList.toggle("hidden",!user);
+  authModeBtn.classList.toggle("hidden",!!user);
+}
+if(window.supabase?.createClient){
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  supabaseClient.auth.getSession().then(({data,error})=>{
+    if(error){setCloudStatus("Couldn't check your session. Your local data is still available.");return;}
+    setAuthUI(data.session?.user||null);
+    setCloudStatus(data.session?.user ? "Signed in. Your local data is unchanged until you choose Sync now." : "Sign in to enable manual cloud sync. Local mode still works.");
+  });
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    setAuthUI(session?.user||null);
+    if(session?.user)setCloudStatus("Signed in. Review the first-sync merge before uploading or downloading data.");
+    else setCloudStatus("Signed out. Your local data remains on this device.");
+  });
+}else{
+  setCloudStatus("Cloud sign-in library did not load. Your local data is still available; check your connection and reload.");
+  authSubmit.disabled=true;
+}
+authModeBtn.addEventListener("click",()=>{
+  authMode=authMode==="signin"?"signup":"signin";
+  authSubmit.textContent=authMode==="signup"?"Create account":"Sign in";
+  authModeBtn.textContent=authMode==="signup"?"I already have an account":"Create account";
+  document.getElementById("authPassword").autocomplete=authMode==="signup"?"new-password":"current-password";
+});
+authForm.addEventListener("submit",async e=>{
+  e.preventDefault();if(!supabaseClient)return;
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  authSubmit.disabled=true;setCloudStatus(authMode==="signup"?"Creating your account…":"Signing in…");
+  try{
+    const result=authMode==="signup"
+      ? await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}})
+      : await supabaseClient.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    if(authMode==="signup"&&!result.data.session){
+      setCloudStatus("Account created if the address is eligible. Check your email to confirm, then sign in.");
+    }else{
+      setCloudStatus("Signed in. Your data has not been synced yet.");
+    }
+  }catch(err){setCloudStatus("Authentication failed: "+(err?.message||"Please try again."));}
+  finally{authSubmit.disabled=false;}
+});
+signOutBtn.addEventListener("click",async()=>{
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)setCloudStatus("Sign-out failed. Please retry.");
+  else setCloudStatus("Signed out. Local data remains saved on this device.");
+});
+function mergeHabitHistory(remoteRows){
+  for(const row of remoteRows){
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.day)||!row.habits||typeof row.habits!=="object")continue;
+    const local=data[row.day]&&typeof data[row.day]==="object"?data[row.day]:{};
+    const merged={...row.habits,...local};
+    for(const h of HABITS) merged[h.id]=Boolean(local[h.id]||row.habits[h.id]);
+    data[row.day]=merged;
+  }
+}
+function localTaskToCloud(t,userId){
+  return {id:String(t.id),user_id:userId,title:String(t.title).trim().slice(0,120),category:String(t.category||"Personal").slice(0,40),
+    due_date:t.due||null,is_done:!!t.done,created_at:new Date(Number(t.created)||Date.now()).toISOString(),
+    updated_at:new Date(Number(t.updatedAt)||Number(t.created)||Date.now()).toISOString(),
+    completed_at:t.completedAt||null,deleted_at:null,schema_version:1};
+}
+function cloudTaskToLocal(t){
+  return {id:String(t.id),title:t.title,category:t.category||"Personal",due:t.due_date||"",done:!!t.is_done,
+    created:Date.parse(t.created_at)||Date.now(),updatedAt:Date.parse(t.updated_at)||Date.now(),completedAt:t.completed_at||null};
+}
+syncBtn.addEventListener("click",async()=>{
+  if(!supabaseClient||!currentUser||syncBusy)return;
+  syncBusy=true;syncBtn.disabled=true;syncBtn.textContent="Syncing…";
+  try{
+    setCloudStatus("Checking your cloud records…");
+    const [habitResult,taskResult]=await Promise.all([
+      supabaseClient.from("dinchariya_habit_days").select("day,habits,schema_version,updated_at").eq("user_id",currentUser.id),
+      supabaseClient.from("dinchariya_tasks").select("id,title,category,due_date,is_done,created_at,updated_at,completed_at,deleted_at,schema_version").eq("user_id",currentUser.id)
+    ]);
+    if(habitResult.error)throw habitResult.error;
+    if(taskResult.error)throw taskResult.error;
+    const remoteHabits=habitResult.data||[],remoteTasks=(taskResult.data||[]).filter(t=>!t.deleted_at);
+    const localHabitDays=Object.keys(data).filter(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k));
+    const hasRemote=remoteHabits.length>0||remoteTasks.length>0;
+    if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\\n\\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks\\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" tasks\\n\\nProceed with a conservative merge? Habit checks are combined; matching task IDs use the newer timestamp. This first version does not sync deletions.")) {
+      setCloudStatus("Sync cancelled. No cloud records were changed.");return;
+    }
+    mergeHabitHistory(remoteHabits);
+    const taskMap=new Map();
+    for(const t of remoteTasks)taskMap.set(String(t.id),cloudTaskToLocal(t));
+    for(const t of tasks){
+      const local={...t,updatedAt:Number(t.updatedAt)||Number(t.created)||Date.now()};
+      const remote=taskMap.get(String(t.id));
+      if(!remote||local.updatedAt>remote.updatedAt)taskMap.set(String(t.id),local);
+    }
+    tasks=Array.from(taskMap.values());
+    // Upsert only rows belonging to the authenticated user; RLS enforces ownership.
+    const habitPayload=Object.keys(data).filter(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)).map(day=>({
+      user_id:currentUser.id,day,habits:data[day],schema_version:1,updated_at:new Date().toISOString()
+    }));
+    const taskPayload=tasks.map(t=>localTaskToCloud(t,currentUser.id));
+    if(habitPayload.length){
+      const {error}=await supabaseClient.from("dinchariya_habit_days").upsert(habitPayload,{onConflict:"user_id,day"});
+      if(error)throw error;
+    }
+    if(taskPayload.length){
+      const {error}=await supabaseClient.from("dinchariya_tasks").upsert(taskPayload,{onConflict:"id"});
+      if(error)throw error;
+    }
+    save();saveTasks();drawWeeklyChart();renderTasks();
+    setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Local data and cloud records were merged. Deletions are not synced in this version.");
+  }catch(err){
+    setCloudStatus("Sync failed; local data is preserved. "+(err?.message||"Check connection and database permissions."));
+  }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
+});
 render();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
