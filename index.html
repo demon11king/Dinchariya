@@ -250,7 +250,7 @@ signOutBtn.addEventListener("click",async()=>{
 });
 function mergeHabitHistory(remoteRows){
   for(const row of remoteRows){
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.day)||!row.habits||typeof row.habits!=="object")continue;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||!row.habits||typeof row.habits!=="object")continue;
     const local=data[row.day]&&typeof data[row.day]==="object"?data[row.day]:{};
     const merged={...row.habits,...local};
     for(const h of HABITS) merged[h.id]=Boolean(local[h.id]||row.habits[h.id]);
@@ -279,9 +279,9 @@ syncBtn.addEventListener("click",async()=>{
     if(habitResult.error)throw habitResult.error;
     if(taskResult.error)throw taskResult.error;
     const remoteHabits=habitResult.data||[],remoteTasks=(taskResult.data||[]).filter(t=>!t.deleted_at);
-    const localHabitDays=Object.keys(data).filter(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k));
+    const localHabitDays=Object.keys(data).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
     const hasRemote=remoteHabits.length>0||remoteTasks.length>0;
-    if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\\n\\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks\\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" tasks\\n\\nProceed with a conservative merge? Habit checks are combined; matching task IDs use the newer timestamp. This first version does not sync deletions.")) {
+    if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\n\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" tasks\n\nProceed with a conservative merge? Habit checks are combined; matching task IDs use the newer timestamp. This first version does not sync deletions.")) {
       setCloudStatus("Sync cancelled. No cloud records were changed.");return;
     }
     mergeHabitHistory(remoteHabits);
@@ -294,7 +294,7 @@ syncBtn.addEventListener("click",async()=>{
     }
     tasks=Array.from(taskMap.values());
     // Upsert only rows belonging to the authenticated user; RLS enforces ownership.
-    const habitPayload=Object.keys(data).filter(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)).map(day=>({
+    const habitPayload=Object.keys(data).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(day=>({
       user_id:currentUser.id,day,habits:data[day],schema_version:1,updated_at:new Date().toISOString()
     }));
     const taskPayload=tasks.map(t=>localTaskToCloud(t,currentUser.id));
