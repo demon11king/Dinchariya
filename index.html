@@ -179,6 +179,54 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .compass-answer button{display:flex;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;background:linear-gradient(110deg,#b8f7d8,#8be6bf);color:#09251b;font-weight:800;padding:11px 14px;min-height:44px}
 .compass-footnote{font-size:.71rem;line-height:1.5;color:#81919c;margin:12px 2px 0}
 @media(max-width:420px){.compass{padding:17px;border-radius:21px}.compass-controls{grid-template-columns:1fr;gap:12px;margin:17px 0}.compass-top h3{font-size:1.1rem}}
+
+/* Product layout: real responsive dashboard structure, not just a visual skin */
+.app{width:min(100%,1440px);padding:26px 26px calc(70px + env(safe-area-inset-bottom))}
+.top{grid-column:1/-1}
+.top-nav{grid-column:1;align-self:start;position:sticky;top:20px;display:flex;flex-direction:column;gap:7px;margin:0;padding:15px 10px;border:1px solid #ffffff0d;border-radius:22px;background:#111820a8}
+.top-nav:before{content:"WORKSPACE";padding:0 10px 8px;color:#78899a;font-size:.62rem;font-weight:800;letter-spacing:.16em}
+.top-nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:13px;border-color:transparent;background:transparent;color:#a9b7c4;font-size:.82rem}
+.top-nav a[aria-current="page"]{background:#20372f;color:#c4f8df;border-color:#a7f3d01c}
+.content-column{grid-column:2;min-width:0}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr);gap:22px;align-items:start}
+.dashboard-main,.dashboard-side{min-width:0}
+.dashboard-side .compass{margin-top:0}
+.dashboard-side .insights{margin-top:18px}
+.dashboard-main .stats{margin-top:14px}
+.cloud-fold{margin-bottom:20px}
+@media(min-width:701px){
+ .app{display:grid;grid-template-columns:205px minmax(0,1fr);column-gap:24px;align-items:start}
+ .top{grid-column:1/-1}
+ .top-nav{grid-column:1;grid-row:2}
+ .content-column{grid-column:2;grid-row:2}
+ .dashboard-grid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
+ .dashboard-main .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:701px) and (max-width:1050px){
+ .app{grid-template-columns:170px minmax(0,1fr);column-gap:16px;padding-left:18px;padding-right:18px}
+ .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+ .dashboard-side{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .dashboard-side .compass{grid-column:1/-1}
+ .dashboard-side .section-head{grid-column:1/-1}
+ .dashboard-side .insights{margin-top:0}
+}
+@media(max-width:700px){
+ .app{display:block;width:100%;padding:16px 13px 28px}
+ .top{padding:3px 2px 14px;margin-bottom:15px}
+ .top-nav{display:none}
+ .dashboard-grid{display:flex;flex-direction:column;gap:0}
+ .dashboard-main,.dashboard-side{display:contents}
+ .hero{padding:23px 20px;border-radius:23px}
+ .hero h2{font-size:clamp(1.85rem,8vw,2.35rem);max-width:360px}
+ .hero p{font-size:.86rem;line-height:1.55;margin-bottom:20px}
+ .stats{margin:13px 0 22px}
+ .section-head{margin-top:21px}
+ .dashboard-side .compass{order:5;margin-top:25px}
+ .dashboard-side .section-head,.dashboard-side .week,.dashboard-side .insights{order:6}
+ .task-panel{margin-top:22px}
+ .cloud-fold{margin-bottom:18px}
+}
+
 /* Mobile command dock — app-like navigation with safe-area support */
 .mobile-dock{display:none}
 @media(max-width:700px){
@@ -214,6 +262,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <main class="app">
 <header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">Your daily rhythm</div><h1>Dinchariya</h1></div></div><button id="installBtn" class="hidden" type="button">＋ Install app</button></header>
 <nav class="top-nav" aria-label="Quick navigation"><a href="#habits">Today</a><a href="#tasksTitle">Tasks</a><a href="#week">Progress</a><a href="#dataTools">Data & settings</a></nav>
+<div class="content-column">
+<details class="fold-panel cloud-fold"><summary><span>Account & cloud sync</span><span class="fold-hint">Optional · sync across devices</span></summary>
 <section class="task-panel" id="cloudPanel" aria-labelledby="cloudTitle">
   <div class="section-head" style="margin-top:0"><div><h3 id="cloudTitle">Cloud sync</h3><p id="cloudStatus" role="status">Your data stays on this device until you sign in and sync.</p></div></div>
   <form id="authForm" class="task-form">
@@ -224,7 +274,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   <div class="task-tools"><span id="accountLabel" class="task-count">Not signed in</span><div class="task-filters"><button type="button" id="authModeBtn">Create account</button><button type="button" id="signOutBtn" class="hidden">Sign out</button></div></div>
   <button type="button" id="syncBtn" class="hidden" style="width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:var(--accentText);font-weight:750">Sync now</button>
 </section>
+</details>
+<div class="dashboard-grid">
+<div class="dashboard-main">
 <section class="hero" aria-labelledby="greeting"><div class="date" id="todayDate"></div><h2 id="greeting">Small promises.<br>Kept daily.</h2><p>Build a rhythm that supports your studies, strength, and peace of mind. Progress over perfection.</p><div class="progress-row"><span>Today's progress</span><strong id="progressLabel">0 of 7 complete</strong></div><div class="bar" role="progressbar" aria-label="Today's completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></section>
+<section class="stats" aria-label="Your stats"><div class="stat"><div class="value" id="todayPercent">0%</div><div class="label">Today completed</div></div><div class="stat"><div class="value" id="streakValue">0 🔥</div><div class="label">Day streak · 5+ habits</div></div><div class="stat"><div class="value" id="weekValue">0%</div><div class="label">7-day average</div></div></section>
+<div class="section-head"><div><h3>Today's checklist</h3><p>Tick each habit as you complete it.</p></div><button class="small-btn" id="resetToday" type="button">Reset day</button></div>
+<section id="habits" class="habits" aria-label="Daily habits"></section>
+</div>
+<aside class="dashboard-side">
 <section class="compass" id="dailyCompass" aria-labelledby="compassTitle">
 <div class="compass-top"><div><div class="compass-kicker">YOUR NEXT MOVE</div><h3 id="compassTitle">What would help you most right now?</h3><p>Plan around the energy and time you actually have.</p></div><span class="compass-mark" aria-hidden="true">↗</span></div>
 <div class="compass-controls">
@@ -234,15 +292,14 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <div class="compass-answer" aria-live="polite" aria-atomic="true"><div class="compass-answer-label"><span class="compass-pulse"></span><span id="moveType">A GOOD NEXT STEP</span></div><h4 id="moveTitle">Finding your next move…</h4><p id="moveReason">Your plan adapts to what's unfinished and how you're feeling.</p><button type="button" id="moveAction">Take me there ↗</button></div>
 <p class="compass-footnote">No streak pressure. The goal is one useful next step, not filling every minute.</p>
 </section>
-<section class="stats" aria-label="Your stats"><div class="stat"><div class="value" id="todayPercent">0%</div><div class="label">Today completed</div></div><div class="stat"><div class="value" id="streakValue">0 🔥</div><div class="label">Day streak · 5+ habits</div></div><div class="stat"><div class="value" id="weekValue">0%</div><div class="label">7-day average</div></div></section>
-<div class="section-head"><div><h3>Today's checklist</h3><p>Tick each habit as you complete it.</p></div><button class="small-btn" id="resetToday" type="button">Reset day</button></div>
-<section id="habits" class="habits" aria-label="Daily habits"></section>
 <div class="section-head"><div><h3>Your last 7 days</h3><p>Consistency is built one day at a time.</p></div></div><section id="week" class="week" aria-label="Weekly history"></section>
 
 <section class="insights" aria-labelledby="chartTitle">
   <div class="section-head" style="margin-top:0"><div><h3 id="chartTitle">Consistency graph</h3><p>Your daily habit completion over the last 7 days.</p></div></div>
   <div id="completionChart" class="chart" role="img" aria-label="Bar chart of daily habit completion"></div>
 </section>
+</aside>
+</div>
 <section class="task-panel" aria-labelledby="tasksTitle">
   <div class="section-head" style="margin-top:0"><div><h3 id="tasksTitle">My tasks</h3><p>Add and manage the things you need to get done.</p></div></div>
   <form id="taskForm" class="task-form">
@@ -261,6 +318,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 
 <div class="footer" id="dataTools"><button id="exportBtn" type="button">Export my data</button><button id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button id="installHelp" type="button">How to install</button></div>
 <p class="note">Saved on this device in this browser. Export a backup before clearing browser data.</p>
+</div>
 </main><nav class="mobile-dock" aria-label="Main navigation">
   <a href="#habits" aria-current="page"><span class="dock-icon" aria-hidden="true">⌂</span><span>Today</span></a>
   <a href="#tasksTitle"><span class="dock-icon" aria-hidden="true">☷</span><span>Tasks</span></a>
