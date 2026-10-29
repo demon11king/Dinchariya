@@ -583,7 +583,7 @@ document.getElementById("exportBtn").addEventListener("click",()=>{
   const histories={custom:readBackupHistory("custom"),ayurveda:readBackupHistory("ayurveda")};
   histories[activeProfile]=JSON.parse(JSON.stringify(data));
   const routines={custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h}))};
-  const backup={app:"Dinchariya",version:3,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t}))};
+  const backup={app:"Dinchariya",version:4,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t})),deletedTasks:{...deletedTasks}};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast("Full backup exported: both profiles, routines, history, and tasks.");
@@ -611,9 +611,11 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(hasHistories){for(const p of ["custom","ayurveda"])if(parsed.histories[p]!==undefined)validateHistory(parsed.histories[p]);}else validateHistory(legacy);
   if(parsed.routines?.custom!==undefined)validateRoutine(parsed.routines.custom);if(parsed.routines?.ayurveda!==undefined)validateRoutine(parsed.routines.ayurveda);if(parsed.tasks!==undefined)validateTasks(parsed.tasks);
   if(!confirm("Import this backup? Profile histories will be merged by date, tasks by ID, and included routine definitions will replace the matching routines."))return;
-  const importKeys=[profileHistoryKey("custom"),profileHistoryKey("ayurveda"),PROFILE_KEY,CUSTOM_HABITS_KEY,"dinchariya-ayurveda-custom-v1",TASK_KEY];
+  if(parsed.deletedTasks!==undefined&&(!parsed.deletedTasks||typeof parsed.deletedTasks!=="object"||Array.isArray(parsed.deletedTasks)||Object.keys(parsed.deletedTasks).length>10000))throw Error("Invalid deleted task markers");
+  if(parsed.deletedTasks)for(const [id,stamp] of Object.entries(parsed.deletedTasks))if(!id||id.length>200||typeof stamp!=="number"||!Number.isFinite(stamp)||stamp<0)throw Error("Invalid deleted task marker");
+  const importKeys=[profileHistoryKey("custom"),profileHistoryKey("ayurveda"),PROFILE_KEY,CUSTOM_HABITS_KEY,"dinchariya-ayurveda-custom-v1",TASK_KEY,DELETED_TASKS_KEY];
   const storageBefore=Object.fromEntries(importKeys.map(k=>[k,readLocal(k)]));
-  const memoryBefore={data:JSON.parse(JSON.stringify(data)),tasks:JSON.parse(JSON.stringify(tasks)),custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h})),profile:activeProfile};
+  const memoryBefore={data:JSON.parse(JSON.stringify(data)),tasks:JSON.parse(JSON.stringify(tasks)),deletedTasks:{...deletedTasks},custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h})),profile:activeProfile};
   try{
   if(hasHistories){
    for(const profileName of ["custom","ayurveda"]){
@@ -631,9 +633,10 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   }
   if(parsed.routines?.custom){CUSTOM_HABITS=parsed.routines.custom.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h}));writeLocal(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));}
   if(parsed.routines?.ayurveda){AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...parsed.routines.ayurveda.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h})));writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));}
+  if(parsed.deletedTasks){deletedTasks={...deletedTasks,...parsed.deletedTasks};writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}
   if(Array.isArray(parsed.tasks)){
    const merged=new Map(tasks.map(t=>[t.id,t]));
-   for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string")merged.set(t.id,{...merged.get(t.id),...t});
+   for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string"&&!Object.prototype.hasOwnProperty.call(deletedTasks,t.id))merged.set(t.id,{...merged.get(t.id),...t});
    tasks=Array.from(merged.values());if(!saveTasks())throw Error("Could not persist imported tasks");
   }
   data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
@@ -642,7 +645,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   toast("Backup imported. Profile histories, routines, and tasks have been restored.");
   }catch(importError){
    for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value)}catch{rollbackFailed=true}}
-   data=memoryBefore.data;tasks=memoryBefore.tasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
+   data=memoryBefore.data;tasks=memoryBefore.tasks;deletedTasks=memoryBefore.deletedTasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
    CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
    activeProfile=memoryBefore.profile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
    // Restore visible UI as well as in-memory state after a failed import.
@@ -677,8 +680,8 @@ function drawWeeklyChart(){
 }
 
 /* Task manager: saved locally on this device */
-const TASK_KEY="dinchariya-tasks-v1";
-let tasks=[],taskFilter="all",editingTaskId=null;
+const TASK_KEY="dinchariya-tasks-v1",DELETED_TASKS_KEY="dinchariya-deleted-tasks-v1";
+let tasks=[],taskFilter="all",editingTaskId=null,deletedTasks={};
 let lastPersistedTasks=[];
 function loadTasks(strict=false){
   try{
@@ -686,7 +689,11 @@ function loadTasks(strict=false){
     const parsed=JSON.parse(raw||"[]");
     if(!Array.isArray(parsed)){if(strict)throw Error("Invalid saved task list");tasks=[];}
     else tasks=parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string");
-  }catch(error){if(strict)throw error;tasks=[];}
+    const deletedRaw=readLocal(DELETED_TASKS_KEY);const deletedParsed=deletedRaw===null?{}:JSON.parse(deletedRaw);
+    if(!deletedParsed||typeof deletedParsed!=="object"||Array.isArray(deletedParsed))throw Error("Invalid deleted task markers");
+    deletedTasks=deletedParsed;
+    tasks=tasks.filter(t=>!Object.prototype.hasOwnProperty.call(deletedTasks,t.id));
+  }catch(error){if(strict)throw error;tasks=[];deletedTasks={};}
   lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
 }
 function loadHistoryForAccount(storageKey){
@@ -714,7 +721,7 @@ function activateLocalAccount(user){
   loadTasks(true);
  }catch{
   // Fail closed on account changes: never leave the previous account's data visible.
-  activeProfile="custom";data={[today]:{}};CUSTOM_HABITS=[];AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));HABITS=CUSTOM_HABITS;tasks=[];lastPersistedTasks=[];
+  activeProfile="custom";data={[today]:{}};CUSTOM_HABITS=[];AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));HABITS=CUSTOM_HABITS;tasks=[];deletedTasks={};lastPersistedTasks=[];
   localAccountScope="";toast("Could not load this account's local data. The screen was cleared to protect account privacy; check device storage and retry or reload.");
  }
  const profileSelect=document.getElementById("profileSelect");
