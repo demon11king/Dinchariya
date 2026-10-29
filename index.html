@@ -639,6 +639,13 @@ document.getElementById("importFile").addEventListener("change",async e=>{
    data=memoryBefore.data;tasks=memoryBefore.tasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
    CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
    activeProfile=memoryBefore.profile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+   // Restore visible UI as well as in-memory state after a failed import.
+   const profileSelect=document.getElementById("profileSelect");if(profileSelect)profileSelect.value=activeProfile;
+   const profileNote=document.getElementById("profileNote");if(profileNote)profileNote.textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+   const editRoutineBtn=document.getElementById("editRoutineBtn");if(editRoutineBtn)editRoutineBtn.textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+   const addHabitBtn=document.getElementById("addHabitBtn");if(addHabitBtn)addHabitBtn.classList.toggle("hidden",activeProfile!=="custom");
+   const restoreAyurvedaBtn=document.getElementById("restoreAyurvedaBtn");if(restoreAyurvedaBtn)restoreAyurvedaBtn.classList.toggle("hidden",activeProfile!=="ayurveda");
+   render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
    throw importError;
   }
  }catch(err){toast("Could not import this backup. No partial changes were kept; check the backup and available device storage.");}
