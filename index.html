@@ -678,9 +678,21 @@ function drawWeeklyChart(){
 const TASK_KEY="dinchariya-tasks-v1";
 let tasks=[],taskFilter="all",editingTaskId=null;
 let lastPersistedTasks=[];
-function loadTasks(){
-  try{const parsed=JSON.parse(readLocal(TASK_KEY)||"[]");tasks=Array.isArray(parsed)?parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"):[]}catch{tasks=[]}
+function loadTasks(strict=false){
+  try{
+    const raw=readLocal(TASK_KEY);
+    const parsed=JSON.parse(raw||"[]");
+    if(!Array.isArray(parsed)){if(strict)throw Error("Invalid saved task list");tasks=[];}
+    else tasks=parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string");
+  }catch(error){if(strict)throw error;tasks=[];}
   lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
+}
+function loadHistoryForAccount(storageKey){
+  const raw=readLocal(storageKey);
+  if(raw===null)return {};
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid saved history");
+  return parsed;
 }
 function activateLocalAccount(user){
  const nextScope=user?.id||"guest";
@@ -688,16 +700,16 @@ function activateLocalAccount(user){
  localAccountScope=nextScope;
  try{
   activeProfile=readLocal(PROFILE_KEY)==="ayurveda"?"ayurveda":"custom";
-  data=loadHistory(profileHistoryKey(activeProfile));
+  data=loadHistoryForAccount(profileHistoryKey(activeProfile));
   if(!data[today])data[today]={};
   CUSTOM_HABITS=[];
   const savedCustomRaw=readLocal(CUSTOM_HABITS_KEY);
-  try{const saved=JSON.parse(savedCustomRaw||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
+  if(savedCustomRaw!==null){const saved=JSON.parse(savedCustomRaw);if(!Array.isArray(saved))throw Error("Invalid saved custom routine");CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}
   if(!savedCustomRaw&&localAccountScope==="guest"&&Object.keys(data).some(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
   AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
-  try{const edited=JSON.parse(readLocal("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
+  const editedRaw=readLocal("dinchariya-ayurveda-custom-v1");if(editedRaw!==null){const edited=JSON.parse(editedRaw);if(!Array.isArray(edited))throw Error("Invalid saved Ayurveda routine");if(edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}
   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
-  loadTasks();
+  loadTasks(true);
  }catch{
   // Fail closed on account changes: never leave the previous account's data visible.
   activeProfile="custom";data={[today]:{}};CUSTOM_HABITS=[];AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));HABITS=CUSTOM_HABITS;tasks=[];lastPersistedTasks=[];
