@@ -550,7 +550,7 @@ function loadHistory(storageKey){try{const v=JSON.parse(readLocal(storageKey)||"
 const savedProfile=readLocal(PROFILE_KEY);
 let activeProfile=savedProfile==="ayurveda"?"ayurveda":"custom";
 const profileHistoryKey=profile=>"dinchariya-tracker-v2-"+profile;
-let data=loadHistory(profileHistoryKey(activeProfile));
+let startupStorageRecoveryNeeded=false;let data;try{data=loadHistoryForAccount(profileHistoryKey(activeProfile));}catch{data={};startupStorageRecoveryNeeded=true;}
 let today=todayKey();let viewingCustomDate=false;let deferredInstall=null;
 if(!readLocal(profileHistoryKey("custom"))){
  const legacy=loadHistory(KEY);
@@ -1045,7 +1045,7 @@ function setProfile(profile){
  document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
 }
 function initRoutineControls(){
- try{const edited=JSON.parse(readLocal("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
+ try{const raw=readLocal("dinchiriya-ayurveda-custom-v1");const edited=raw===null?null:JSON.parse(raw);if(edited!==null&&!Array.isArray(edited))throw Error("Invalid saved Ayurveda routine");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{startupStorageRecoveryNeeded=true;}
  const profile=document.getElementById("profileSelect"),date=document.getElementById("viewDate");profile.value=activeProfile;date.value=today;
  document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
@@ -1143,6 +1143,6 @@ function initRoutineControls(){
 }
 
 initRoutineControls();
-render();drawWeeklyChart();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();drawWeeklyChart();if(startupStorageRecoveryNeeded)toast("Saved routine data could not be read. Your stored data was not intentionally deleted; export/repair storage before making changes.");if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
