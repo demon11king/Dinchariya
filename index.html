@@ -591,6 +591,7 @@ document.getElementById("importBtn").addEventListener("click",()=>document.getEl
 document.getElementById("importFile").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(file.size>5*1024*1024){toast("Backup is larger than 5 MB. Choose a smaller valid Dinchariya backup.");e.target.value="";return;}
+ let rollbackFailed=false;
  try{
   const parsed=JSON.parse(await file.text());
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid backup");
@@ -638,7 +639,6 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(!saveProfileState())throw Error("Could not persist imported routine settings");if(!save())throw Error("Could not persist imported history");drawWeeklyChart();renderTasks();
   toast("Backup imported. Profile histories, routines, and tasks have been restored.");
   }catch(importError){
-   let rollbackFailed=false;
    for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value)}catch{rollbackFailed=true}}
    data=memoryBefore.data;tasks=memoryBefore.tasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
    CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
