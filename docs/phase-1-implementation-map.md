@@ -18,10 +18,10 @@
 
 ## Current inspection findings
 - The app is a single `index.html` with inline JavaScript, localStorage, Supabase JS v2, and a service worker.
-- Routine editing and adding still use browser `prompt()` dialogs; replace these with an accessible form/modal.
-- Habit history previously used one shared localStorage key; profile-scoped keys and profile-scoped cloud rows are being introduced.
-- The original habit table key was `(user_id, day)`; the schema now includes a `profile` dimension and primary key `(user_id, profile, day)`.
-- Task deletion removes the task locally but cloud sync previously omitted deletion tombstones; this must be corrected before sync is described as reliable.
+- Routine editing and adding use an accessible modal/form; browser `prompt()` is not used for routine editing.
+- Habit history is stored by profile locally and cloud rows are scoped by authenticated user and profile.
+- Cloud habit writes use `(user_id, profile, day)` as the conflict target. The live schema has been inspected; no schema migration was applied in the latest reliability pass.
+- Task deletion uses local tombstones and sync propagates tombstones to matching cloud rows to reduce accidental resurrection; cross-device behavior remains unverified.
 - Sync is manual and requires confirmation; it must preserve local state on network/permission errors.
 - Signup and email confirmation are not yet end-to-end verified; redirect allowlist and password-security settings still need checking.
 - A READY Vercel deployment only proves deployment completion, not browser-level behavior.
@@ -77,7 +77,7 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Backup imports reject files larger than 5 MB and validate dates, history values, routine IDs/time intervals, task fields, and reasonable item-count limits before mutating data.
 - Backup import snapshots affected localStorage keys and in-memory state, then attempts rollback if any persistence step fails. Import now checks task, routine, and history save results.
 - Validation run after these changes: complete inline JavaScript syntax compilation passed; no duplicate HTML IDs; 10/10 targeted backup-validation cases passed (valid and invalid dates, invalid habit values, oversized history, invalid schedule intervals, duplicate routine IDs, and task validation).
-- Still open: local task/profile data are not yet namespaced by authenticated account on a shared browser; task deletion tombstones and habit conflict-resolution are cloud-sync issues and remain deferred. Real browser/device testing and end-to-end auth/sync testing remain unverified. These changes are not a release approval.
+- At that stage, account-local storage and tombstones were still open; subsequent updates below supersede that status. Real browser/device testing and end-to-end auth/sync testing remain release gates.
 
 
 ## Account-local storage isolation — 2026-10-29
@@ -86,7 +86,7 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Guest data is intentionally not copied or uploaded to an account automatically, preventing a shared-device guest task list from silently syncing into the next account. The cloud status text now explains that guest and account-local data remain separate.
 - Static checks: inline JavaScript syntax passes; no duplicate HTML IDs; the account scope is activated through auth UI updates; storage access is routed through the scoped wrappers; three targeted key-separation checks pass.
 - Compatibility note: pre-existing guest data remains under the old keys and is available in guest mode (sign out to return to it). It is not automatically imported into an account. A deliberate, reviewed import/migration flow should be added if the user wants to transfer that data.
-- Still unverified: real browser testing of session transitions, same-device multi-account switching, and sync behavior. Cloud deletion tombstones and habit conflict resolution remain deferred because Supabase work is on hold.
+- Still unverified: real browser testing of session transitions, same-device multi-account switching, and sync behavior. Cloud deletion tombstones and habit conflict resolution were still deferred at that stage; subsequent updates below supersede that status.
 
 ## Failed backup-import rollback rendering — 2026-10-29
 - Fixed a rollback gap: when an import changed in-memory profile/task/history state and a later persistence step failed, the catch path restored memory but could leave the screen showing the partially imported state.
@@ -201,3 +201,13 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 ## Scheduled-task sync preservation (v40)
 - Cloud task deserialization now retains `start_time` and `end_time` as local `startTime` and `endTime`. Previously, syncing a cloud-only scheduled task could drop its times from the local representation and write null times back to the cloud on the same sync.
 - Static syntax checks pass; real cross-device sync still needs browser verification.
+
+
+## Current release status — 2026-10-29
+- Current working branch: `feature/profile-scheduling-foundation`. PR #1 targets `main`; it remains open and has not been merged. Production has not been changed by this PR.
+- The latest branch revision covered by PR #1 is `32db40a4bfb29f19a90e7f839ddda397b752a391`. It includes account-scoped local storage, strict account/profile loading, local persistence rollback, backup validation, task-deletion tombstones, habit conflict handling, and preservation of scheduled task times during cloud conversion.
+- Service-worker cache version in the current app is `dinchariya-v40`. Older v21–v38 entries above are historical progress notes, not the current cache version.
+- Static checks previously passed: inline JavaScript compilation, duplicate-ID check, backup validation cases, tombstone payload ownership fields, and scheduled-task time mapping. These are source-level checks, not end-to-end proof.
+- The latest Vercel check failed because the account hit the free-tier daily deployment limit (`api-deployments-free-per-day`), not because a build failure was reported. A previous preview is READY but points to older commit `096329264f935c859af4ff744ccc5f05db1e737c`; it is not a verification of the current PR head.
+- Current release blockers: fresh preview deployment of the latest head; real browser/mobile/desktop smoke tests; account A/B/guest isolation; backup export/import round-trip; sign-in/sign-out and session expiry; and cross-device sync/deletion reconciliation. Keep the PR unmerged until these are tested or explicitly accepted as remaining risk.
+- Next work: secure an authorized Vercel development/preview deployment, add repeatable automated regression checks for core schedule/persistence/merge logic, then run the available smoke checks and document evidence. Do not label unavailable browser tests as passed.
