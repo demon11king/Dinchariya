@@ -682,16 +682,23 @@ function activateLocalAccount(user){
  const nextScope=user?.id||"guest";
  if(nextScope===localAccountScope)return;
  localAccountScope=nextScope;
- activeProfile=readLocal(PROFILE_KEY)==="ayurveda"?"ayurveda":"custom";
- data=loadHistory(profileHistoryKey(activeProfile));
- if(!data[today])data[today]={};
- CUSTOM_HABITS=[];
- try{const saved=JSON.parse(readLocal(CUSTOM_HABITS_KEY)||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
- if(!readLocal(CUSTOM_HABITS_KEY)&&localAccountScope==="guest"&&Object.keys(data).some(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
- AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
- try{const edited=JSON.parse(readLocal("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
- HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
- loadTasks();
+ try{
+  activeProfile=readLocal(PROFILE_KEY)==="ayurveda"?"ayurveda":"custom";
+  data=loadHistory(profileHistoryKey(activeProfile));
+  if(!data[today])data[today]={};
+  CUSTOM_HABITS=[];
+  const savedCustomRaw=readLocal(CUSTOM_HABITS_KEY);
+  try{const saved=JSON.parse(savedCustomRaw||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
+  if(!savedCustomRaw&&localAccountScope==="guest"&&Object.keys(data).some(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
+  AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
+  try{const edited=JSON.parse(readLocal("dinchariya-ayurveda-custom-v1")||"null");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{}
+  HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+  loadTasks();
+ }catch{
+  // Fail closed on account changes: never leave the previous account's data visible.
+  activeProfile="custom";data={[today]:{}};CUSTOM_HABITS=[];AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));HABITS=CUSTOM_HABITS;tasks=[];lastPersistedTasks=[];
+  toast("Could not load this account's local data. The screen was cleared to protect account privacy; check device storage and reload.");
+ }
  const profileSelect=document.getElementById("profileSelect");
  if(profileSelect)profileSelect.value=activeProfile;
  const note=document.getElementById("profileNote");
