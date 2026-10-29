@@ -65,7 +65,7 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Kept the profile controls consistent after first-run onboarding; the Ayurveda restore control now appears immediately when that profile is selected.
 - Expanded JSON backups to include both profile histories, both routine definitions, active profile metadata, and tasks. Older history/tasks backups remain importable.
 - Routine save flows now stop and surface an error when local persistence fails instead of claiming the edit was saved. Import remains compatible with older exports containing only `history` and `tasks`; it merges profile history by date and tasks by ID, and restores routine definitions when present.
-- Bumped the service-worker cache to `dinchariya-v20` so installed clients fetch the updated app shell.
+- Bumped the service-worker cache to `dinchariya-v21` so installed clients fetch the updated app shell.
 - Re-ran static checks after the changes: inline JavaScript compiles, HTML IDs are unique, manifest JSON parses, prompt-based routine editor is absent, backup schema and legacy import paths exist, profile-scoped history remains in place, and seven deterministic schedule-status cases pass. Final static pass: 10/10 checks, 7/7 schedule cases.
 - Not tested in a real browser/device: actual modal interactions, responsive visual layout, export-download/import round trip, PWA cache update behavior, and account/auth/cloud behavior. Supabase work is explicitly deferred per the current instruction. The Vercel deployment-list check was blocked by team-scope authorization; no production merge or deployment is claimed here.
 
@@ -78,3 +78,12 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Backup import snapshots affected localStorage keys and in-memory state, then attempts rollback if any persistence step fails. Import now checks task, routine, and history save results.
 - Validation run after these changes: complete inline JavaScript syntax compilation passed; no duplicate HTML IDs; 10/10 targeted backup-validation cases passed (valid and invalid dates, invalid habit values, oversized history, invalid schedule intervals, duplicate routine IDs, and task validation).
 - Still open: local task/profile data are not yet namespaced by authenticated account on a shared browser; task deletion tombstones and habit conflict-resolution are cloud-sync issues and remain deferred. Real browser/device testing and end-to-end auth/sync testing remain unverified. These changes are not a release approval.
+
+
+## Account-local storage isolation — 2026-10-29
+- Added a storage-key abstraction for app-owned localStorage values. Guest mode keeps the existing legacy keys; signed-in app data is namespaced by the authenticated Supabase user ID. Supabase's own auth storage remains untouched.
+- On account/session changes, the app switches to that scope and reloads the selected profile, history, routine definitions, tasks, and dashboard. Signing out returns to guest-mode data; switching between two accounts selects different keys.
+- Guest data is intentionally not copied or uploaded to an account automatically, preventing a shared-device guest task list from silently syncing into the next account. The cloud status text now explains that guest and account-local data remain separate.
+- Static checks: inline JavaScript syntax passes; no duplicate HTML IDs; the account scope is activated through auth UI updates; storage access is routed through the scoped wrappers; three targeted key-separation checks pass.
+- Compatibility note: pre-existing guest data remains under the old keys and is available in guest mode (sign out to return to it). It is not automatically imported into an account. A deliberate, reviewed import/migration flow should be added if the user wants to transfer that data.
+- Still unverified: real browser testing of session transitions, same-device multi-account switching, and sync behavior. Cloud deletion tombstones and habit conflict resolution remain deferred because Supabase work is on hold.
