@@ -145,3 +145,10 @@ Do not merge to `main` until profile isolation, local persistence, task deletion
 - Session lookup errors fail back to guest-mode local data; stale `getSession()` results are ignored if an auth event has already occurred.
 - This is a source-level fix. Real sign-in/sign-out, account A → account B, and browser storage-failure isolation checks remain unverified.
 - Service-worker cache advanced to `dinchariya-v31`.
+
+
+## Strict account data loading — 2026-10-29
+- Account switching now uses strict loaders for profile history, custom routines, Ayurveda routine overrides, and tasks. Malformed JSON, invalid top-level shapes, or storage read failures throw into the existing fail-closed account-switch handler instead of being silently converted to empty data.
+- Normal task loading retains its tolerant behavior outside account switching; strict mode is enabled only while activating a new account scope.
+- Service-worker cache advanced to `dinchariya-v32`.
+- Static checks only; real browser account A/B switching and malformed-storage tests remain outstanding.
