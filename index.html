@@ -907,7 +907,10 @@ function initRoutineControls(){
  updateClock();setInterval(updateClock,1000);
  document.querySelectorAll("[data-welcome-profile]").forEach(button=>button.addEventListener("click",()=>{
    const chosen=button.dataset.welcomeProfile;
-   if(chosen==="ayurveda"){activeProfile="ayurveda";HABITS=AYURVEDA_HABITS;}else{activeProfile="custom";HABITS=CUSTOM_HABITS;}
+   try{localStorage.setItem(profileHistoryKey(activeProfile),JSON.stringify(data));}catch{toast("Could not save the current profile history. Export a backup first.");return;}
+   activeProfile=chosen==="ayurveda"?"ayurveda":"custom";
+   data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
+   HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
    saveProfileState();profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
    document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
    document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
