@@ -85,4 +85,17 @@ const mappedTask = taskMapperContext.cloudTaskToLocal({
 assert.equal(mappedTask.startTime, "18:00", "Cloud task start time must survive mapping");
 assert.equal(mappedTask.endTime, "19:00", "Cloud task end time must survive mapping");
 
+
+const scheduleSource = extractFunction(html, "getScheduleStatus");
+const scheduleContext = {};
+vm.runInNewContext(`${scheduleSource}; this.getScheduleStatus = getScheduleStatus;`, scheduleContext);
+const fixedNow = new Date(2026, 9, 29, 18, 30);
+assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "19:00", "20:00", false, fixedNow), "Upcoming");
+assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "18:00", "19:00", false, fixedNow), "In progress");
+assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "17:00", "18:00", false, fixedNow), "Overdue");
+assert.equal(scheduleContext.getScheduleStatus("2026-10-28", "19:00", "20:00", false, fixedNow), "Overdue");
+assert.equal(scheduleContext.getScheduleStatus("2026-10-30", "08:00", "09:00", false, fixedNow), "Upcoming");
+assert.equal(scheduleContext.getScheduleStatus("", "", "", false, fixedNow), "Flexible");
+assert.equal(scheduleContext.getScheduleStatus("2026-10-29", "18:00", "19:00", true, fixedNow), "Completed");
+
 console.log(`Dinchariya core checks passed: ${inlineScripts.length} inline script(s), ${ids.length} unique IDs, cache ${cache}, ${required.length} feature guards.`);
