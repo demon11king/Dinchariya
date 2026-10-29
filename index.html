@@ -547,18 +547,20 @@ function getScheduleStatus(day,startTime,endTime,done,now=new Date()){
  if(current<startTime)return "Upcoming";if(current<endTime)return "In progress";return "Overdue";
 }
 function loadHistory(storageKey){try{const v=JSON.parse(readLocal(storageKey)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return {}}}
-const savedProfile=readLocal(PROFILE_KEY);
+let startupStorageRecoveryNeeded=false;let savedProfile=null;try{savedProfile=readLocal(PROFILE_KEY);}catch{startupStorageRecoveryNeeded=true;}
 let activeProfile=savedProfile==="ayurveda"?"ayurveda":"custom";
 const profileHistoryKey=profile=>"dinchariya-tracker-v2-"+profile;
-let startupStorageRecoveryNeeded=false;let data;try{data=loadHistoryForAccount(profileHistoryKey(activeProfile));}catch{data={};startupStorageRecoveryNeeded=true;}
+let data;try{data=loadHistoryForAccount(profileHistoryKey(activeProfile));}catch{data={};startupStorageRecoveryNeeded=true;}
 let today=todayKey();let viewingCustomDate=false;let deferredInstall=null;
-if(!readLocal(profileHistoryKey("custom"))){
- const legacy=loadHistory(KEY);
- if(Object.keys(legacy).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Object.keys(legacy[k]||{}).length)){
-  if(activeProfile==="custom")data=legacy;
-  try{writeLocal(profileHistoryKey("custom"),JSON.stringify(legacy));}catch{}
+try{
+ if(!readLocal(profileHistoryKey("custom"))){
+  const legacy=loadHistory(KEY);
+  if(Object.keys(legacy).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Object.keys(legacy[k]||{}).length)){
+   if(activeProfile==="custom")data=legacy;
+   try{writeLocal(profileHistoryKey("custom"),JSON.stringify(legacy));}catch{startupStorageRecoveryNeeded=true;}
+  }
  }
-}
+}catch{startupStorageRecoveryNeeded=true;}
 if(!data[today])data[today]={};
 let CUSTOM_HABITS=[];
 try{const saved=JSON.parse(readLocal(CUSTOM_HABITS_KEY)||"null");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{}
