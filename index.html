@@ -735,10 +735,20 @@ function activateLocalAccount(user){
  render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
 }
 function saveTasks(){try{writeLocal(TASK_KEY,JSON.stringify(tasks));lastPersistedTasks=JSON.parse(JSON.stringify(tasks));renderTasks();window.dinchariyaRefreshCompass?.();return true}catch{tasks=JSON.parse(JSON.stringify(lastPersistedTasks));renderTasks();window.dinchariyaRefreshCompass?.();toast("Could not save that task change. Your last saved task list was restored; free device storage and try again.");return false}}
+function getTaskSortRank(task,now=new Date()){
+ if(task.done)return 5;
+ const day=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const status=getScheduleStatus(task.due,task.startTime,task.endTime,false,now);
+ if(status==="Overdue")return 0;
+ if(status==="In progress")return 1;
+ if(task.due===day)return 2;
+ if(status==="Upcoming")return 3;
+ return 4;
+}
 function renderTasks(){
   const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
   const openTasks=tasks.filter(t=>!t.done),done=tasks.length-openTasks.length;
-  const overdue=openTasks.filter(t=>t.due&&t.due<todayKey()).length;
+  const overdue=openTasks.filter(t=>getScheduleStatus(t.due,t.startTime,t.endTime,false)==="Overdue").length;
   const dueToday=openTasks.filter(t=>t.due===todayKey()).length;
   document.getElementById("taskCount").textContent=tasks.length+" tasks · "+openTasks.length+" to do · "+done+" completed";
   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===taskFilter);b.setAttribute("aria-pressed",String(b.dataset.filter===taskFilter))});
@@ -748,9 +758,7 @@ function renderTasks(){
   if(dueToday){const chip=document.createElement("span");chip.className="summary-today";chip.textContent=dueToday+" due today";summary.append(chip)}
   host.append(summary);
   const visible=tasks.filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done)).sort((a,b)=>{
-    if(!!a.done!==!!b.done)return Number(a.done)-Number(b.done);
-    const rank=t=>{if(t.done)return 4;if(!t.due)return 3;if(t.due<todayKey())return 0;if(t.due===todayKey())return 1;return 2};
-    return rank(a)-rank(b)||((a.due||"9999").localeCompare(b.due||"9999"))||((b.created||0)-(a.created||0));
+    return getTaskSortRank(a)-getTaskSortRank(b)||((a.due||"9999").localeCompare(b.due||"9999"))||((a.startTime||"99:99").localeCompare(b.startTime||"99:99"))||((b.created||0)-(a.created||0));
   });
   if(!visible.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent=tasks.length?"No tasks in this filter.":"Add your first task above. You can edit, complete, or delete it anytime.";host.append(empty);return}
   visible.forEach(t=>{
