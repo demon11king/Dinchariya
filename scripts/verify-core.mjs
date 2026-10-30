@@ -172,6 +172,17 @@ assert.ok((syncHandler.match(/assertSyncIdentity\(\)/g) || []).length >= 6, "Syn
 assert.ok(syncHandler.indexOf("assertSyncIdentity();") < syncHandler.indexOf("mergeHabitHistory(remoteHabits)"), "Identity must be checked before applying remote data locally");
 
 
+const taskRankSource = extractFunction(html, "getTaskSortRank");
+const taskRankContext = { getScheduleStatus: scheduleContext.getScheduleStatus };
+vm.runInNewContext(`${taskRankSource}; this.getTaskSortRank=getTaskSortRank;`, taskRankContext);
+const sortNow = new Date(2026, 9, 29, 18, 30);
+assert.equal(taskRankContext.getTaskSortRank({ due: "2026-10-28", startTime: "18:00", endTime: "19:00" }, sortNow), 0, "Past scheduled tasks must rank overdue");
+assert.equal(taskRankContext.getTaskSortRank({ due: "2026-10-29", startTime: "18:00", endTime: "19:00" }, sortNow), 1, "Currently active tasks must rank first among non-overdue tasks");
+assert.equal(taskRankContext.getTaskSortRank({ due: "2026-10-29", startTime: "20:00", endTime: "21:00" }, sortNow), 2, "Later tasks today must rank after the active block");
+assert.equal(taskRankContext.getTaskSortRank({ due: "2026-10-30", startTime: "08:00", endTime: "09:00" }, sortNow), 3, "Future scheduled tasks must rank after today's work");
+assert.equal(taskRankContext.getTaskSortRank({ title: "Flexible task" }, sortNow), 4, "Flexible tasks must follow dated scheduled tasks");
+assert.equal(taskRankContext.getTaskSortRank({ due: "2026-10-28", done: true }, sortNow), 5, "Completed tasks must remain last");
+
 const loadTasksSource = extractFunction(html, "loadTasks");
 function runLoadTasks(taskRaw, deletedRaw, strict = true) {
   const storage = new Map([["tasks-key", taskRaw], ["deleted-key", deletedRaw]]);
