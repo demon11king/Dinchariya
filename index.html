@@ -377,13 +377,50 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
 .control-note{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:#a8b398}
 @media(max-width:390px){.control-deck{padding:13px}.control-actions button{font-size:.7rem;padding:8px 9px}.live-clock{font-size:.88rem}}
 
+
+/* Profile onboarding and schedule inputs */
+.schedule-field{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:var(--muted)}
+.schedule-field input{width:100%;min-width:0;background:#0d131a;border:1px solid #303c49;border-radius:13px;padding:12px;color:var(--text);min-height:48px}
+.schedule-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:.76rem}
+.welcome-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#070907d9;backdrop-filter:blur(12px)}
+.welcome-overlay.hidden{display:none}
+.welcome-card{width:min(100%,490px);max-height:min(92dvh,760px);overflow:auto;background:linear-gradient(145deg,#1a2115,#10130d);border:1px solid #dfff8330;border-radius:28px;padding:clamp(22px,5vw,34px);box-shadow:0 28px 100px #0009}
+.welcome-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#dfff83;color:#202b08;font-size:1.5rem;font-weight:900;margin-bottom:18px}
+.welcome-card h2{font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.1;margin:8px 0 10px;letter-spacing:-.04em}
+.welcome-card>p:not(.control-kicker){color:var(--muted);margin:0 0 20px}
+.welcome-choice{display:grid;grid-template-columns:40px 1fr 18px;align-items:center;gap:12px;width:100%;text-align:left;padding:15px;margin-top:10px;background:#171d12;border:1px solid #ffffff18;border-radius:17px;color:var(--text);cursor:pointer}
+.welcome-choice:hover,.welcome-choice:focus-visible{border-color:#dfff83;outline:none;background:#202918}
+.welcome-emoji{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#35431b;color:#e8ffad;font-size:1.2rem}
+.welcome-choice strong,.welcome-choice small{display:block}
+.welcome-choice small{font-size:.8rem;line-height:1.45;color:var(--muted);margin-top:4px}
+.welcome-footnote{font-size:.72rem!important;margin:16px 0 0!important}
+.task-meta .schedule-badge{color:#e0ff7b}
+@media(max-width:390px){.welcome-card{padding:22px 17px;border-radius:23px}.task-form .schedule-field{grid-column:1/-1}}
+
+
+/* Chart polish: consistent baseline, wider bars, readable mobile labels */
+#completionChart.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:clamp(5px,1.6vw,14px);height:205px;padding:14px 10px 9px;border:1px solid #ffffff0c;border-radius:18px;background:linear-gradient(180deg,#171d12,#10130d)}
+#completionChart .chart-col{height:100%;min-width:0;justify-content:flex-end;gap:8px}
+#completionChart .chart-value{font-size:clamp(.62rem,1.8vw,.75rem);font-weight:750;color:#dfff83;font-variant-numeric:tabular-nums;white-space:nowrap}
+#completionChart .chart-track{height:124px;width:min(100%,42px);background:repeating-linear-gradient(to top,#202719 0,#202719 1px,transparent 1px,transparent 25%);border:1px solid #ffffff0c;border-radius:10px 10px 7px 7px;overflow:hidden;display:flex;align-items:flex-end}
+#completionChart .chart-bar{width:100%;background:linear-gradient(180deg,#e8ff9a,#a5d82c);border-radius:8px 8px 4px 4px;box-shadow:0 0 16px #dfff8318;transition:height .25s ease}
+#completionChart .chart-label{font-size:clamp(.62rem,1.8vw,.74rem);font-weight:650;color:#a8b19b;white-space:nowrap}
+@media(max-width:390px){#completionChart.chart{padding:12px 6px 8px;gap:4px;height:190px}#completionChart .chart-track{height:112px;width:100%;max-width:32px}#completionChart .chart-label{font-size:.62rem}}
+
+
+/* Accessible routine editor */
+.routine-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#05090dd9;backdrop-filter:blur(9px);overflow-y:auto}
+.routine-overlay.hidden{display:none!important}.routine-card{width:min(100%,520px);max-height:min(92dvh,900px);overflow:auto;background:#141c24;border:1px solid #34454d;border-radius:24px;padding:22px;box-shadow:0 30px 100px #0009}
+.routine-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}.routine-modal-head h2{font-size:1.45rem;letter-spacing:-.04em;margin:5px 0}.routine-modal-head p:last-child{font-size:.82rem;color:var(--muted);margin:0}.routine-close{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid var(--line);background:#1b2630;color:var(--text);font-size:1.4rem}
+.routine-field{display:grid;gap:6px;margin:12px 0;min-width:0}.routine-field>span{font-size:.78rem;color:#b5c3ca;font-weight:650}.routine-field input,.routine-field select{width:100%;min-width:0;min-height:46px;padding:11px 12px;border:1px solid #35444f;border-radius:12px;background:#0c131a;color:var(--text);font:inherit}.routine-actions,.routine-footer{display:flex;gap:9px;align-items:center;justify-content:space-between;margin:12px 0}.routine-actions button,.routine-footer button{min-height:42px}.routine-delete{color:#ffaaa6!important}.routine-delete:disabled{opacity:.4;cursor:not-allowed}.routine-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.routine-hint{font-size:.76rem;line-height:1.5;color:var(--muted);margin:5px 0 16px}.routine-footer{padding-top:14px;border-top:1px solid #ffffff10}.routine-primary{border:0;border-radius:12px;padding:11px 17px;background:var(--accent);color:var(--accentText);font-weight:800}
+@media(max-width:420px){.routine-card{padding:17px;border-radius:20px}.routine-time-grid{gap:8px}.routine-actions{align-items:stretch}.routine-actions button{flex:1;font-size:.78rem}}
 </style>
 </head>
 <body>
 <main class="app">
 <header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">Your daily rhythm</div><h1>Dinchariya</h1></div></div><button id="installBtn" class="hidden" type="button">＋ Install app</button></header>
 <nav class="top-nav" aria-label="Quick navigation"><a href="#habits">Today</a><a href="#tasksTitle">Tasks</a><a href="#week">Progress</a><a href="#dataTools">Data & settings</a></nav>
-<div class="content-column"><section class="control-deck" aria-label="Routine controls"><div class="control-heading"><div><span class="control-kicker">YOUR ROUTINE</span><strong>Make today yours</strong></div><span class="live-clock" id="liveClock">--:--:--</span></div><div class="control-grid"><label class="control-field"><span>Routine profile</span><select id="profileSelect"><option value="custom">Custom routine</option><option value="ayurveda">Ayurveda-inspired</option></select></label><label class="control-field"><span>View / edit date</span><input id="viewDate" type="date"></label></div><div class="control-actions"><button type="button" id="editRoutineBtn">Edit routine</button><button type="button" id="addHabitBtn">＋ Add habit</button><button type="button" id="todayBtn">Back to today</button></div><p class="control-note" id="profileNote">Your custom routine is editable and saved on this device.</p></section>
+<div class="content-column"><section class="control-deck" aria-label="Routine controls"><div class="control-heading"><div><span class="control-kicker">YOUR ROUTINE</span><strong>Make today yours</strong></div><span class="live-clock" id="liveClock">--:--:--</span></div><div class="control-grid"><label class="control-field"><span>Routine profile</span><select id="profileSelect"><option value="custom">Custom routine</option><option value="ayurveda">Ayurveda-inspired</option></select></label><label class="control-field"><span>View / edit date</span><input id="viewDate" type="date"></label></div><div class="control-actions"><button type="button" id="editRoutineBtn">Edit routine</button><button type="button" id="addHabitBtn">＋ Add activity</button><button type="button" id="restoreAyurvedaBtn" class="hidden">Restore Ayurveda template</button><button type="button" id="todayBtn">Back to today</button></div><p class="control-note" id="profileNote">Your custom routine is editable and saved on this device.</p></section>
 
 <div class="dashboard-grid">
 <div class="dashboard-main">
@@ -418,6 +455,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
       <option>Study</option><option>College</option><option>Workout</option><option>Health</option><option>Personal</option><option>Other</option>
     </select>
     <input id="taskDue" type="date" aria-label="Task due date">
+    <label class="schedule-field"><span>Start time (optional)</span><input id="taskStart" type="time" aria-label="Task start time"></label>
+    <label class="schedule-field"><span>End time (optional)</span><input id="taskEnd" type="time" aria-label="Task end time"></label>
+    <p class="schedule-hint">Choose both times for a scheduled activity. Leave both blank for a flexible task.</p>
     <button type="submit" id="taskSubmit">＋ Add task</button>
   </form>
   <div class="task-tools"><span id="taskCount" class="task-count">0 tasks</span><div class="task-filters" role="group" aria-label="Filter tasks">
@@ -447,10 +487,28 @@ body{background:radial-gradient(ellipse at 50% -18%,#39451b 0%,#171b10 28%,#090b
   <a href="#week"><span class="dock-icon" aria-hidden="true">↗</span><span>Progress</span></a>
   <a href="#dataTools"><span class="dock-icon" aria-hidden="true">•••</span><span>More</span></a>
 </nav>
+<section id="routineModal" class="routine-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="routineEditorTitle">
+ <form id="routineForm" class="routine-card">
+  <div class="routine-modal-head"><div><p class="control-kicker">YOUR DAILY RHYTHM</p><h2 id="routineEditorTitle">Edit routine</h2><p>Changes save on this device. Existing completion history is kept.</p></div><button id="routineCancel" type="button" class="routine-close" aria-label="Close routine editor">×</button></div>
+  <label class="routine-field"><span>Choose activity to edit</span><select id="routineActivitySelect"></select></label>
+  <div class="routine-actions"><button id="routineNew" type="button" class="small-btn">＋ New activity</button><button id="routineDelete" type="button" class="small-btn routine-delete">Remove activity</button></div>
+  <label class="routine-field"><span>Activity name</span><input id="routineTitle" maxlength="80" required placeholder="e.g. Focused study"></label>
+  <label class="routine-field"><span>Description</span><input id="routineDescription" maxlength="140" placeholder="A short helpful reminder"></label>
+  <label class="routine-field"><span>Display time</span><input id="routineDisplayTime" maxlength="40" placeholder="e.g. 7:00 AM or Flexible"></label>
+  <div class="routine-time-grid"><label class="routine-field"><span>Start time (optional)</span><input id="routineStart" type="time"></label><label class="routine-field"><span>End time (optional)</span><input id="routineEnd" type="time"></label></div>
+  <p class="routine-hint">Choose both times or leave both blank. Overnight activities are not supported; end time must be later than start time.</p>
+  <div class="routine-footer"><button id="routineCancelBottom" type="button" class="small-btn">Cancel</button><button id="routineSave" type="submit" class="routine-primary">Save activity</button></div>
+ </form>
+</section>
+<section id="welcomeOverlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+ <div class="welcome-card"><div class="welcome-mark">D</div><p class="control-kicker">START WITH YOUR RHYTHM</p><h2 id="welcomeTitle">Welcome to Dinchariya</h2><p>Choose a starting point. You can switch profiles later without losing either routine.</p>
+ <button type="button" class="welcome-choice" data-welcome-profile="ayurveda"><span class="welcome-emoji">✳</span><span><strong>Ayurveda Dinchariya</strong><small>A ready-made, editable routine inspired by traditional daily rhythms.</small></span><span>↗</span></button>
+ <button type="button" class="welcome-choice" data-welcome-profile="custom"><span class="welcome-emoji">＋</span><span><strong>Custom Dinchariya</strong><small>Start with an empty routine and create your own activities.</small></span><span>↗</span></button>
+ <p class="welcome-footnote">Ayurveda-inspired lifestyle ideas are general information, not medical advice.</p></div></section>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const HABITS=[
+const CUSTOM_DEFAULTS=[
 {id:"wake",title:"Wake up on time",sub:"Aim for a steady morning start",time:"7:00 AM",group:"Morning"},
 {id:"care",title:"Hygiene & skincare",sub:"Brush, wash face, get ready",time:"Morning",group:"Morning"},
 {id:"water",title:"Water & proper meals",sub:"Hydrate and eat enough to fuel your day",time:"All day",group:"Health"},
@@ -459,25 +517,149 @@ const HABITS=[
 {id:"reset",title:"Reset your space",sub:"Tidy up and prepare for tomorrow",time:"Evening",group:"Evening"},
 {id:"sleep",title:"Wind down & sleep",sub:"Reduce scrolling and protect your sleep",time:"Night",group:"Recovery"}
 ];
+const AYURVEDA_HABITS=[
+{id:"ayu-light",title:"Wake with natural morning light",sub:"Ease into the day at a consistent time",time:"6:30 AM",startTime:"06:30",endTime:"06:40",group:"Morning"},
+{id:"ayu-hydration",title:"Hydrate mindfully",sub:"Drink water according to your comfort and needs",time:"6:40 AM",startTime:"06:40",endTime:"06:45",group:"Morning"},
+{id:"ayu-care",title:"Personal care",sub:"Brush, wash, and get ready for the day",time:"6:45 AM",startTime:"06:45",endTime:"07:00",group:"Morning"},
+{id:"ayu-movement",title:"Gentle movement",sub:"Stretch or walk at a comfortable pace",time:"7:00 AM",startTime:"07:00",endTime:"07:20",group:"Movement"},
+{id:"ayu-breakfast",title:"Mindful breakfast",sub:"Eat a nourishing breakfast that suits you",time:"8:00 AM",startTime:"08:00",endTime:"08:25",group:"Meals"},
+{id:"ayu-focus",title:"Focused work or study",sub:"Choose one priority and work without distractions",time:"9:00 AM",startTime:"09:00",endTime:"10:00",group:"Focus"},
+{id:"ayu-winddown",title:"Evening wind-down",sub:"Reduce stimulation and prepare for rest",time:"9:30 PM",startTime:"21:30",endTime:"22:00",group:"Evening"}
+];
+const AYURVEDA_ORIGINAL=AYURVEDA_HABITS.map(h=>({...h}));
+// App data is namespaced per authenticated account; Supabase's own auth storage is untouched.
+let localAccountScope="guest";
+const scopedStorageKey=key=>localAccountScope==="guest"?key:"dinchariya-user-"+encodeURIComponent(localAccountScope)+"::"+key;
+const readLocal=key=>localStorage.getItem(scopedStorageKey(key));
+const writeLocal=(key,value)=>localStorage.setItem(scopedStorageKey(key),value);
+const removeLocal=key=>localStorage.removeItem(scopedStorageKey(key));
+const PROFILE_KEY="dinchariya-profile-v1";
+const CUSTOM_HABITS_KEY="dinchariya-custom-habits-v1";
 const KEY="dinchariya-tracker-v1";
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const shift=(key,n)=>{const [y,m,d]=key.split("-").map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")};
 const prettyDate=key=>new Date(key+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch{return {}}}
-let data=load();const today=todayKey();if(!data[today])data[today]={};let deferredInstall=null;
+function getScheduleStatus(day,startTime,endTime,done,now=new Date()){
+ if(done)return "Completed";if(!day||!startTime||!endTime)return "Flexible";
+ const currentDay=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ if(day<currentDay)return "Overdue";if(day>currentDay)return "Upcoming";
+ const current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ if(current<startTime)return "Upcoming";if(current<endTime)return "In progress";return "Overdue";
+}
+function loadHistory(storageKey){try{const v=JSON.parse(readLocal(storageKey)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return {}}}
+let startupStorageRecoveryNeeded=false;let savedProfile=null;try{savedProfile=readLocal(PROFILE_KEY);}catch{startupStorageRecoveryNeeded=true;}
+let activeProfile=savedProfile==="ayurveda"?"ayurveda":"custom";
+const profileHistoryKey=profile=>"dinchariya-tracker-v2-"+profile;
+let data;try{data=loadHistoryForAccount(profileHistoryKey(activeProfile));}catch{data={};startupStorageRecoveryNeeded=true;}
+let today=todayKey();let viewingCustomDate=false;let deferredInstall=null;
+try{
+ if(!readLocal(profileHistoryKey("custom"))){
+  const legacy=loadHistory(KEY);
+  if(Object.keys(legacy).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Object.keys(legacy[k]||{}).length)){
+   if(activeProfile==="custom")data=legacy;
+   try{writeLocal(profileHistoryKey("custom"),JSON.stringify(legacy));}catch{startupStorageRecoveryNeeded=true;}
+  }
+ }
+}catch{startupStorageRecoveryNeeded=true;}
+if(!data[today])data[today]={};
+let CUSTOM_HABITS=[];
+try{const raw=readLocal(CUSTOM_HABITS_KEY);const saved=raw===null?null:JSON.parse(raw);if(saved!==null&&!Array.isArray(saved))throw Error("Invalid saved custom routine");if(Array.isArray(saved))CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}catch{startupStorageRecoveryNeeded=true;}
+if(!readLocal(CUSTOM_HABITS_KEY)&&Object.keys(data).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
+let HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+if(!data[today])data[today]={};
 const checkedCount=key=>HABITS.filter(h=>data[key]?.[h.id]===true).length;
-const pct=key=>Math.round(checkedCount(key)/HABITS.length*100);
-function streak(){let n=0,k=today;if(checkedCount(k)<5)k=shift(k,-1);while(checkedCount(k)>=5&&n<400){n++;k=shift(k,-1)}return n}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast("Storage is full. Export a backup and free some space.")}render();window.dinchariyaRefreshCompass?.()}
-function render(){const n=checkedCount(today),p=pct(today);document.getElementById("todayDate").textContent=prettyDate(today);document.getElementById("progressLabel").textContent=n+" of "+HABITS.length+" complete";document.getElementById("progressFill").style.width=p+"%";document.getElementById("progressBar").setAttribute("aria-valuenow",p);document.getElementById("todayPercent").textContent=p+"%";document.getElementById("streakValue").textContent=streak()+" 🔥";let total=0;for(let i=0;i<7;i++)total+=checkedCount(shift(today,-i));document.getElementById("weekValue").textContent=Math.round(total/(7*HABITS.length)*100)+"%";
-const host=document.getElementById("habits");host.innerHTML="";HABITS.forEach(h=>{const done=!!data[today][h.id],label=document.createElement("label");label.className="habit"+(done?" done":"");const box=document.createElement("input");box.type="checkbox";box.className="check";box.checked=done;box.setAttribute("aria-label",h.title);box.addEventListener("change",()=>{data[today][h.id]=box.checked;save();if(box.checked&&checkedCount(today)===HABITS.length)toast("All seven habits completed. Brilliant work!");else if(box.checked&&checkedCount(today)===5)toast("5 habits done — today's streak goal reached!");});const copy=document.createElement("span");copy.className="habit-copy";const title=document.createElement("span");title.className="habit-title";title.textContent=h.title;const sub=document.createElement("span");sub.className="habit-sub";sub.textContent=h.sub;copy.append(title,document.createElement("br"),sub);const time=document.createElement("span");time.className="habit-time";time.textContent=h.time;label.append(box,copy,time);host.append(label)});
+const pct=key=>HABITS.length?Math.round(checkedCount(key)/HABITS.length*100):0;
+function streak(){if(!HABITS.length)return 0;const target=Math.min(5,HABITS.length);let n=0,k=today;if(checkedCount(k)<target)k=shift(k,-1);while(checkedCount(k)>=target&&n<400){n++;k=shift(k,-1)}return n}
+function save(){const key=profileHistoryKey(activeProfile);try{writeLocal(key,JSON.stringify(data));render();window.dinchariyaRefreshCompass?.();return true}catch{let restored=false;try{const raw=readLocal(key);if(raw===null)data={};else{const persisted=JSON.parse(raw);if(!persisted||typeof persisted!=="object"||Array.isArray(persisted))throw Error("Invalid saved history");data=persisted;}restored=true;}catch{/* Preserve the current in-memory state rather than silently replacing it with an empty history. */}if(!data[today])data[today]={};render();window.dinchariyaRefreshCompass?.();toast(restored?"Could not save this change. Your last saved progress was restored; free device storage and try again.":"Could not save or verify saved progress. Your current change remains visible but may not be saved; check device storage before leaving.");return false}}
+function render(){const n=checkedCount(today),p=pct(today);document.getElementById("todayDate").textContent=prettyDate(today);document.getElementById("progressLabel").textContent=n+" of "+HABITS.length+" complete";document.getElementById("progressFill").style.width=p+"%";document.getElementById("progressBar").setAttribute("aria-valuenow",p);document.getElementById("todayPercent").textContent=p+"%";document.getElementById("streakValue").textContent=streak()+" 🔥";let total=0;for(let i=0;i<7;i++)total+=checkedCount(shift(today,-i));document.getElementById("weekValue").textContent=Math.round(total/(7*Math.max(1,HABITS.length))*100)+"%";
+const host=document.getElementById("habits");host.innerHTML="";if(!HABITS.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent="Your custom routine is empty. Add your first activity to begin building your day.";host.append(empty);}HABITS.forEach(h=>{const done=!!data[today][h.id],label=document.createElement("label");label.className="habit"+(done?" done":"");const box=document.createElement("input");box.type="checkbox";box.className="check";box.checked=done;box.setAttribute("aria-label",h.title);box.addEventListener("change",()=>{const next=box.checked;data[today][h.id]=next;if(!save())return;if(next&&checkedCount(today)===HABITS.length)toast("All habits completed. Brilliant work!");else if(next&&checkedCount(today)===5)toast("5 habits done — today's streak goal reached!");});const copy=document.createElement("span");copy.className="habit-copy";const title=document.createElement("span");title.className="habit-title";title.textContent=h.title;const sub=document.createElement("span");sub.className="habit-sub";sub.textContent=h.sub;copy.append(title,document.createElement("br"),sub);const time=document.createElement("span");time.className="habit-time";let timeLabel=h.time||"Flexible";if(h.startTime&&h.endTime)timeLabel=h.startTime+"–"+h.endTime+" · "+getScheduleStatus(today,h.startTime,h.endTime,done);time.textContent=timeLabel;label.append(box,copy,time);host.append(label)});
 const week=document.getElementById("week");week.innerHTML="";for(let i=6;i>=0;i--){const k=shift(today,-i),count=checkedCount(k),day=document.createElement("div");day.className="day"+(k===today?" today":"")+(count>=5?" complete":"");const dow=document.createElement("div");dow.className="dow";dow.textContent=new Date(k+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});const dot=document.createElement("div");dot.className="dot";dot.textContent=count===7?"✓":String(count);const pc=document.createElement("div");pc.className="pct";pc.textContent=pct(k)+"%";day.append(dow,dot,pc);week.append(day)}
 }
 let toastTimer;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
-document.getElementById("resetToday").addEventListener("click",()=>{if(confirm("Reset today's checklist? Your previous days will stay saved.")){data[today]={};save();toast("Today's checklist has been reset.")}});
-document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({app:"Dinchariya",version:2,exportedAt:new Date().toISOString(),history:data,tasks:tasks},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Habits and tasks exported.");});
+document.getElementById("resetToday").addEventListener("click",()=>{if(!confirm("Reset today's checklist? Your previous days will stay saved."))return;const previous={...(data[today]||{})};data[today]={};if(save())toast("Today's checklist has been reset.");else{data[today]=previous;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();}});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ try{
+  const readBackupHistory=profile=>{const raw=readLocal(profileHistoryKey(profile));if(raw===null)return {};const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid saved history");return parsed;};
+  const histories={custom:readBackupHistory("custom"),ayurveda:readBackupHistory("ayurveda")};
+  histories[activeProfile]=JSON.parse(JSON.stringify(data));
+  const routines={custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h}))};
+  const backup={app:"Dinchariya",version:4,exportedAt:new Date().toISOString(),activeProfile,histories,history:data,routines,tasks:tasks.map(t=>({...t})),deletedTasks:{...deletedTasks}};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="dinchariya-backup-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Full backup exported: both profiles, routines, history, and tasks.");
+ }catch(error){toast("Backup export failed because saved data could not be read safely. Check storage access and try again.");}
+});
 document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),incoming=parsed.history||parsed;if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("Invalid history");if(parsed.tasks!==undefined&&!Array.isArray(parsed.tasks))throw Error("Invalid tasks");if(!confirm("Import this backup and merge it with your current habits and tasks?"))return;for(const [k,v] of Object.entries(incoming)){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==="object"&&!Array.isArray(v))data[k]={...(data[k]||{}),...v}}if(Array.isArray(parsed.tasks)){const merged=new Map(tasks.map(t=>[t.id,t]));for(const t of parsed.tasks){if(t&&typeof t.id==="string"&&typeof t.title==="string")merged.set(t.id,{...merged.get(t.id),...t})}tasks=Array.from(merged.values());saveTasks()}save();toast("Habits and tasks imported.");}catch{toast("That file is not a valid Dinchariya backup.");}finally{e.target.value="";}});
+document.getElementById("importFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>5*1024*1024){toast("Backup is larger than 5 MB. Choose a smaller valid Dinchariya backup.");e.target.value="";return;}
+ let rollbackFailed=false;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid backup");
+  const hasHistories=parsed.histories!==undefined;
+  if(hasHistories&&(!parsed.histories||typeof parsed.histories!=="object"||Array.isArray(parsed.histories)))throw Error("Invalid histories");
+  if(parsed.tasks!==undefined&&(!Array.isArray(parsed.tasks)||parsed.tasks.length>10000))throw Error("Invalid tasks");
+  const validDate=day=>{if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;const parsedDate=new Date(day+"T00:00:00Z");return !Number.isNaN(parsedDate.getTime())&&parsedDate.toISOString().slice(0,10)===day;};
+  const validateHistory=history=>{if(!history||typeof history!=="object"||Array.isArray(history)||Object.keys(history).length>5000)throw Error("Invalid history");for(const [day,checks] of Object.entries(history)){if(!validDate(day)||!checks||typeof checks!=="object"||Array.isArray(checks)||Object.keys(checks).length>200)throw Error("Invalid history entry");for(const value of Object.values(checks))if(typeof value!=="boolean")throw Error("Invalid habit value");}};
+  const validateRoutine=list=>{if(!Array.isArray(list)||list.length>200)throw Error("Invalid routine");const ids=new Set();for(const h of list){if(!h||typeof h!=="object"||typeof h.id!=="string"||!h.id.trim()||h.id.length>100||typeof h.title!=="string"||!h.title.trim()||h.title.length>80)throw Error("Invalid routine item");if(ids.has(h.id))throw Error("Duplicate routine ID");ids.add(h.id);for(const k of ["sub","time","startTime","endTime","group"])if(h[k]!==undefined&&typeof h[k]!=="string")throw Error("Invalid routine field");if((h.startTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.startTime))||(h.endTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.endTime))||(h.startTime&&!h.endTime)||(!h.startTime&&h.endTime)||(h.startTime&&h.endTime&&h.endTime<=h.startTime))throw Error("Invalid routine time");}};
+  const validateTasks=list=>{const ids=new Set();for(const t of list){if(!t||typeof t!=="object"||Array.isArray(t)||typeof t.id!=="string"||!t.id.trim()||t.id.length>200||typeof t.title!=="string"||!t.title.trim()||t.title.length>120)throw Error("Invalid task");if(ids.has(t.id))throw Error("Duplicate task ID");ids.add(t.id);if(t.category!==undefined&&(typeof t.category!=="string"||t.category.length>40))throw Error("Invalid task category");if(t.due!==undefined&&t.due!==""&&!validDate(t.due))throw Error("Invalid task date");if(t.done!==undefined&&typeof t.done!=="boolean")throw Error("Invalid task status");for(const k of ["startTime","endTime"])if(t[k]!==undefined&&t[k]!==""&&(typeof t[k]!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t[k])))throw Error("Invalid task time");if((t.startTime&&!t.endTime)||(!t.startTime&&t.endTime)||(t.startTime&&t.endTime&&t.endTime<=t.startTime))throw Error("Invalid task time range");if(t.startTime&&!t.due)throw Error("Scheduled task requires a date");if(t.created!==undefined&&typeof t.created!=="number")throw Error("Invalid task creation time");if(t.updatedAt!==undefined&&typeof t.updatedAt!=="number")throw Error("Invalid task update time");}};
+  if(parsed.routines!==undefined&&(!parsed.routines||typeof parsed.routines!=="object"||Array.isArray(parsed.routines)))throw Error("Invalid routines");
+  if(parsed.routines&&(parsed.routines.custom!==undefined&&!Array.isArray(parsed.routines.custom)||parsed.routines.ayurveda!==undefined&&!Array.isArray(parsed.routines.ayurveda)))throw Error("Invalid routine lists");
+  const legacy=parsed.history||(!hasHistories?parsed:null);
+  if(!hasHistories&&(!legacy||typeof legacy!=="object"||Array.isArray(legacy)))throw Error("Invalid history");
+  if(hasHistories){for(const p of ["custom","ayurveda"])if(parsed.histories[p]!==undefined)validateHistory(parsed.histories[p]);}else validateHistory(legacy);
+  if(parsed.routines?.custom!==undefined)validateRoutine(parsed.routines.custom);if(parsed.routines?.ayurveda!==undefined)validateRoutine(parsed.routines.ayurveda);if(parsed.tasks!==undefined)validateTasks(parsed.tasks);
+  if(!confirm("Import this backup? Profile histories will be merged by date, tasks by ID, and included routine definitions will replace the matching routines."))return;
+  if(parsed.deletedTasks!==undefined&&(!parsed.deletedTasks||typeof parsed.deletedTasks!=="object"||Array.isArray(parsed.deletedTasks)||Object.keys(parsed.deletedTasks).length>10000))throw Error("Invalid deleted task markers");
+  if(parsed.deletedTasks)for(const [id,stamp] of Object.entries(parsed.deletedTasks))if(!id||id.length>200||typeof stamp!=="number"||!Number.isFinite(stamp)||stamp<0)throw Error("Invalid deleted task marker");
+  const importKeys=[profileHistoryKey("custom"),profileHistoryKey("ayurveda"),PROFILE_KEY,CUSTOM_HABITS_KEY,"dinchariya-ayurveda-custom-v1",TASK_KEY,DELETED_TASKS_KEY];
+  const storageBefore=Object.fromEntries(importKeys.map(k=>[k,readLocal(k)]));
+  const memoryBefore={data:JSON.parse(JSON.stringify(data)),tasks:JSON.parse(JSON.stringify(tasks)),deletedTasks:{...deletedTasks},custom:CUSTOM_HABITS.map(h=>({...h})),ayurveda:AYURVEDA_HABITS.map(h=>({...h})),profile:activeProfile};
+  try{
+  if(hasHistories){
+   for(const profileName of ["custom","ayurveda"]){
+    const incoming=parsed.histories[profileName];
+    if(incoming===undefined)continue;
+    if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("Invalid profile history");
+    const key=profileHistoryKey(profileName),current=loadHistoryForAccount(key);
+    for(const [day,checks] of Object.entries(incoming))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
+    writeLocal(key,JSON.stringify(current));
+   }
+  }else{
+   const key=profileHistoryKey(activeProfile),current=loadHistoryForAccount(key);
+   for(const [day,checks] of Object.entries(legacy))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&checks&&typeof checks==="object"&&!Array.isArray(checks))current[day]={...(current[day]||{}),...checks};
+   writeLocal(key,JSON.stringify(current));
+  }
+  if(parsed.routines?.custom){CUSTOM_HABITS=parsed.routines.custom.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h}));writeLocal(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));}
+  if(parsed.routines?.ayurveda){AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...parsed.routines.ayurveda.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string").map(h=>({...h})));writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));}
+  if(parsed.deletedTasks){deletedTasks={...deletedTasks,...parsed.deletedTasks};writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}
+  if(Array.isArray(parsed.tasks)){
+   const merged=new Map(tasks.map(t=>[t.id,t]));
+   for(const t of parsed.tasks)if(t&&typeof t.id==="string"&&typeof t.title==="string"&&!Object.prototype.hasOwnProperty.call(deletedTasks,t.id))merged.set(t.id,{...merged.get(t.id),...t});
+   tasks=Array.from(merged.values()).filter(t=>!Object.prototype.hasOwnProperty.call(deletedTasks,t.id));if(!saveTasks())throw Error("Could not persist imported tasks");
+  }
+  data=loadHistory(profileHistoryKey(activeProfile));if(!data[today])data[today]={};
+  HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+  if(!saveProfileState())throw Error("Could not persist imported routine settings");if(!save())throw Error("Could not persist imported history");drawWeeklyChart();renderTasks();
+  toast("Backup imported. Profile histories, routines, and tasks have been restored.");
+  }catch(importError){
+   for(const [key,value] of Object.entries(storageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value)}catch{rollbackFailed=true}}
+   data=memoryBefore.data;tasks=memoryBefore.tasks;deletedTasks=memoryBefore.deletedTasks;lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
+   CUSTOM_HABITS.splice(0,CUSTOM_HABITS.length,...memoryBefore.custom);AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...memoryBefore.ayurveda);
+   activeProfile=memoryBefore.profile;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+   // Restore visible UI as well as in-memory state after a failed import.
+   const profileSelect=document.getElementById("profileSelect");if(profileSelect)profileSelect.value=activeProfile;
+   const profileNote=document.getElementById("profileNote");if(profileNote)profileNote.textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+   const editRoutineBtn=document.getElementById("editRoutineBtn");if(editRoutineBtn)editRoutineBtn.textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+   const addHabitBtn=document.getElementById("addHabitBtn");if(addHabitBtn)addHabitBtn.classList.toggle("hidden",activeProfile!=="custom");
+   const restoreAyurvedaBtn=document.getElementById("restoreAyurvedaBtn");if(restoreAyurvedaBtn)restoreAyurvedaBtn.classList.toggle("hidden",activeProfile!=="ayurveda");
+   render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
+   throw importError;
+  }
+ }catch(err){toast(rollbackFailed?"Import failed and device storage could not fully restore the previous backup. Do not clear browser data; export or copy any recoverable data, then reload and inspect it.":"Import failed. Previous saved data was restored; check the backup and available device storage.");}
+ finally{e.target.value="";}
+});
 document.getElementById("installHelp").addEventListener("click",()=>toast("After the site is deployed, open it in Chrome, tap ⋮, then Add to Home screen or Install app."));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installBtn").classList.remove("hidden")});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredInstall){toast("Open your browser menu and choose Install app.");return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById("installBtn").classList.add("hidden")});
@@ -498,16 +680,75 @@ function drawWeeklyChart(){
 }
 
 /* Task manager: saved locally on this device */
-const TASK_KEY="dinchariya-tasks-v1";
-let tasks=[],taskFilter="all",editingTaskId=null;
-function loadTasks(){
-  try{const parsed=JSON.parse(localStorage.getItem(TASK_KEY)||"[]");tasks=Array.isArray(parsed)?parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"):[]}catch{tasks=[]}
+const TASK_KEY="dinchariya-tasks-v1",DELETED_TASKS_KEY="dinchariya-deleted-tasks-v1";
+let tasks=[],taskFilter="all",editingTaskId=null,deletedTasks={};
+let lastPersistedTasks=[];
+function loadTasks(strict=false){
+  try{
+    const raw=readLocal(TASK_KEY);
+    const parsed=JSON.parse(raw||"[]");
+    if(!Array.isArray(parsed)){if(strict)throw Error("Invalid saved task list");tasks=[];}
+    else tasks=parsed.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string");
+    const deletedRaw=readLocal(DELETED_TASKS_KEY);const deletedParsed=deletedRaw===null?{}:JSON.parse(deletedRaw);
+    if(!deletedParsed||typeof deletedParsed!=="object"||Array.isArray(deletedParsed))throw Error("Invalid deleted task markers");
+    for(const [id,stamp] of Object.entries(deletedParsed))if(!id||id.length>200||typeof stamp!=="number"||!Number.isFinite(stamp)||stamp<0)throw Error("Invalid deleted task marker");
+    deletedTasks=deletedParsed;
+    tasks=tasks.filter(t=>!Object.prototype.hasOwnProperty.call(deletedTasks,t.id));
+  }catch(error){if(strict)throw error;tasks=[];deletedTasks={};}
+  lastPersistedTasks=JSON.parse(JSON.stringify(tasks));
 }
-function saveTasks(){try{localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}catch{toast("Could not save tasks. Export your habit backup and free browser storage.")}renderTasks();window.dinchariyaRefreshCompass?.()}
+function loadHistoryForAccount(storageKey){
+  const raw=readLocal(storageKey);
+  if(raw===null)return {};
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid saved history");
+  return parsed;
+}
+function activateLocalAccount(user){
+ const nextScope=user?.id||"guest";
+ if(nextScope===localAccountScope)return;
+ localAccountScope=nextScope;
+ try{
+  activeProfile=readLocal(PROFILE_KEY)==="ayurveda"?"ayurveda":"custom";
+  data=loadHistoryForAccount(profileHistoryKey(activeProfile));
+  if(!data[today])data[today]={};
+  CUSTOM_HABITS=[];
+  const savedCustomRaw=readLocal(CUSTOM_HABITS_KEY);
+  if(savedCustomRaw!==null){const saved=JSON.parse(savedCustomRaw);if(!Array.isArray(saved))throw Error("Invalid saved custom routine");CUSTOM_HABITS=saved.filter(h=>h&&typeof h.id==="string"&&typeof h.title==="string");}
+  if(!savedCustomRaw&&localAccountScope==="guest"&&Object.keys(data).some(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)&&Object.keys(data[k]||{}).length))CUSTOM_HABITS=CUSTOM_DEFAULTS.map(h=>({...h}));
+  AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
+  const editedRaw=readLocal("dinchariya-ayurveda-custom-v1");if(editedRaw!==null){const edited=JSON.parse(editedRaw);if(!Array.isArray(edited))throw Error("Invalid saved Ayurveda routine");if(edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}
+  HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+  loadTasks(true);
+ }catch{
+  // Fail closed on account changes: never leave the previous account's data visible.
+  activeProfile="custom";data={[today]:{}};CUSTOM_HABITS=[];AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));HABITS=CUSTOM_HABITS;tasks=[];deletedTasks={};lastPersistedTasks=[];
+  localAccountScope="";toast("Could not load this account's local data. The screen was cleared to protect account privacy; check device storage and retry or reload.");
+ }
+ const profileSelect=document.getElementById("profileSelect");
+ if(profileSelect)profileSelect.value=activeProfile;
+ const note=document.getElementById("profileNote");
+ if(note)note.textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+ const edit=document.getElementById("editRoutineBtn");if(edit)edit.textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+ const add=document.getElementById("addHabitBtn");if(add)add.classList.toggle("hidden",activeProfile!=="custom");
+ const restore=document.getElementById("restoreAyurvedaBtn");if(restore)restore.classList.toggle("hidden",activeProfile!=="ayurveda");
+ render();drawWeeklyChart();renderTasks();window.dinchariyaRefreshCompass?.();
+}
+function saveTasks(){try{writeLocal(TASK_KEY,JSON.stringify(tasks));lastPersistedTasks=JSON.parse(JSON.stringify(tasks));renderTasks();window.dinchariyaRefreshCompass?.();return true}catch{tasks=JSON.parse(JSON.stringify(lastPersistedTasks));renderTasks();window.dinchariyaRefreshCompass?.();toast("Could not save that task change. Your last saved task list was restored; free device storage and try again.");return false}}
+function getTaskSortRank(task,now=new Date()){
+ if(task.done)return 5;
+ const day=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const status=getScheduleStatus(task.due,task.startTime,task.endTime,false,now);
+ if(status==="Overdue")return 0;
+ if(status==="In progress")return 1;
+ if(task.due===day)return 2;
+ if(status==="Upcoming")return 3;
+ return 4;
+}
 function renderTasks(){
   const host=document.getElementById("taskList");if(!host)return;host.innerHTML="";
   const openTasks=tasks.filter(t=>!t.done),done=tasks.length-openTasks.length;
-  const overdue=openTasks.filter(t=>t.due&&t.due<todayKey()).length;
+  const overdue=openTasks.filter(t=>getScheduleStatus(t.due,t.startTime,t.endTime,false)==="Overdue").length;
   const dueToday=openTasks.filter(t=>t.due===todayKey()).length;
   document.getElementById("taskCount").textContent=tasks.length+" tasks · "+openTasks.length+" to do · "+done+" completed";
   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===taskFilter);b.setAttribute("aria-pressed",String(b.dataset.filter===taskFilter))});
@@ -517,9 +758,7 @@ function renderTasks(){
   if(dueToday){const chip=document.createElement("span");chip.className="summary-today";chip.textContent=dueToday+" due today";summary.append(chip)}
   host.append(summary);
   const visible=tasks.filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done)).sort((a,b)=>{
-    if(!!a.done!==!!b.done)return Number(a.done)-Number(b.done);
-    const rank=t=>{if(t.done)return 4;if(!t.due)return 3;if(t.due<todayKey())return 0;if(t.due===todayKey())return 1;return 2};
-    return rank(a)-rank(b)||((a.due||"9999").localeCompare(b.due||"9999"))||((b.created||0)-(a.created||0));
+    return getTaskSortRank(a)-getTaskSortRank(b)||((a.due||"9999").localeCompare(b.due||"9999"))||((a.startTime||"99:99").localeCompare(b.startTime||"99:99"))||((b.created||0)-(a.created||0));
   });
   if(!visible.length){const empty=document.createElement("div");empty.className="task-empty";empty.textContent=tasks.length?"No tasks in this filter.":"Add your first task above. You can edit, complete, or delete it anytime.";host.append(empty);return}
   visible.forEach(t=>{
@@ -534,6 +773,7 @@ function renderTasks(){
     const name=document.createElement("div");name.className="task-name";name.textContent=t.title;
     const meta=document.createElement("div");meta.className="task-meta";
     const cat=document.createElement("span");cat.className="task-tag";cat.textContent=t.category||"Personal";meta.append(cat);
+    if(t.startTime&&t.endTime){const schedule=document.createElement("span");schedule.className="schedule-badge";schedule.textContent="◷ "+t.startTime+"–"+t.endTime+" · "+getScheduleStatus(t.due,t.startTime,t.endTime,t.done);meta.append(schedule)}
     if(t.due){
       const due=document.createElement("span");due.className="due-badge"+urgency;
       if(isOverdue)due.textContent="Overdue · "+new Date(t.due+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
@@ -545,18 +785,22 @@ function renderTasks(){
     main.append(name,meta);
     const actions=document.createElement("div");actions.className="task-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.setAttribute("aria-label","Edit task "+t.title);edit.addEventListener("click",()=>startEditTask(t.id));
-    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?')){tasks=tasks.filter(x=>x.id!==t.id);if(editingTaskId===t.id)resetTaskForm();saveTasks()}});
+    const del=document.createElement("button");del.type="button";del.textContent="×";del.className="delete-task";del.setAttribute("aria-label","Delete task "+t.title);del.addEventListener("click",()=>{if(!confirm('Delete task "'+t.title.replace(/"/g,'\\"')+'"?'))return;const oldMarker=deletedTasks[t.id];deletedTasks[t.id]=Date.now();try{writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}catch{if(oldMarker===undefined)delete deletedTasks[t.id];else deletedTasks[t.id]=oldMarker;toast("Could not save the deletion marker. Task was not deleted.");return;}tasks=tasks.filter(x=>x.id!==t.id);if(saveTasks()){if(editingTaskId===t.id)resetTaskForm();toast("Task deleted. Deletion will sync to your account.");}else{if(oldMarker===undefined)delete deletedTasks[t.id];else deletedTasks[t.id]=oldMarker;try{writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));}catch{} }});
     actions.append(edit,del);row.append(check,main,actions);host.append(row);
   });
 }
 function resetTaskForm(){editingTaskId=null;document.getElementById("taskForm").reset();document.getElementById("taskSubmit").textContent="＋ Add task";document.getElementById("taskTitle").focus()}
-function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskCategory").value=t.category||"Personal";document.getElementById("taskDue").value=t.due||"";document.getElementById("taskSubmit").textContent="Save changes";document.getElementById("taskTitle").focus();document.getElementById("taskForm").scrollIntoView({behavior:"smooth",block:"center"})}
+function startEditTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskCategory").value=t.category||"Personal";document.getElementById("taskDue").value=t.due||"";document.getElementById("taskStart").value=t.startTime||"";document.getElementById("taskEnd").value=t.endTime||"";document.getElementById("taskSubmit").textContent="Save changes";document.getElementById("taskTitle").focus();document.getElementById("taskForm").scrollIntoView({behavior:"smooth",block:"center"})}
 document.getElementById("taskForm").addEventListener("submit",e=>{
   e.preventDefault();const title=document.getElementById("taskTitle").value.trim();if(!title)return;
-  const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value;
-  if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.title=title;t.category=category;t.due=due||"";t.updatedAt=Date.now()}toast("Task updated.")}
-  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",done:false,created:Date.now(),updatedAt:Date.now()});toast("Task added.")}
-  saveTasks();resetTaskForm();
+  const category=document.getElementById("taskCategory").value,due=document.getElementById("taskDue").value,startTime=document.getElementById("taskStart").value,endTime=document.getElementById("taskEnd").value;
+ if((startTime&&!endTime)||(!startTime&&endTime)){toast("Choose both a start and end time, or leave both blank.");return;}
+ if(startTime&&!due){toast("Choose the date for a scheduled activity.");return;}
+ if(startTime&&endTime&&endTime<=startTime){toast("End time must be later than start time. Overnight tasks are not supported yet.");return;}
+  const wasEditing=!!editingTaskId;
+  if(wasEditing){const t=tasks.find(x=>x.id===editingTaskId);if(!t){toast("That task could not be found. Refresh the task list and try again.");return;}t.title=title;t.category=category;t.due=due||"";t.startTime=startTime||"";t.endTime=endTime||"";t.updatedAt=Date.now();}
+  else{tasks.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)),title,category,due:due||"",startTime:startTime||"",endTime:endTime||"",done:false,created:Date.now(),updatedAt:Date.now()});}
+  if(saveTasks()){toast(wasEditing?"Task updated.":"Task added.");resetTaskForm();}
 });
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{taskFilter=b.dataset.filter;renderTasks()}));
 loadTasks();renderTasks();
@@ -565,7 +809,7 @@ loadTasks();renderTasks();
 (function(){
 const root=document.getElementById("dailyCompass");if(!root)return;
 let prefs={energy:"steady",minutes:25};const key="dinchariya-compass-v1";
-try{const p=JSON.parse(localStorage.getItem(key)||"{}");if(["low","steady","high"].includes(p.energy))prefs.energy=p.energy;if([10,25,45].includes(Number(p.minutes)))prefs.minutes=Number(p.minutes)}catch{}
+try{const p=JSON.parse(readLocal(key)||"{}");if(["low","steady","high"].includes(p.energy))prefs.energy=p.energy;if([10,25,45].includes(Number(p.minutes)))prefs.minutes=Number(p.minutes)}catch{}
 function choose(){root.querySelectorAll("[data-energy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.energy===prefs.energy)));root.querySelectorAll("[data-minutes]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.minutes)===prefs.minutes)))}
 function plan(){
 const open=tasks.filter(t=>!t.done),urgent=open.filter(t=>t.due&&t.due<=todayKey()).sort((a,b)=>(a.due||"").localeCompare(b.due||""));
@@ -594,8 +838,8 @@ else{title="Close the loop on today";type="YOU ARE ON TRACK";reason="Your habits
 document.getElementById("moveType").textContent=type;document.getElementById("moveTitle").textContent=title;document.getElementById("moveReason").textContent=reason;
 const action=document.getElementById("moveAction");action.textContent=chosen?"Open this task ↗":"Take me there ↗";action.dataset.target=target;action.dataset.taskId=chosen?chosen.id:"";
 }
-root.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>{prefs.energy=b.dataset.energy;choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
-root.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{prefs.minutes=Number(b.dataset.minutes);choose();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}plan()}));
+root.querySelectorAll("[data-energy]").forEach(b=>b.addEventListener("click",()=>{prefs.energy=b.dataset.energy;choose();try{writeLocal(key,JSON.stringify(prefs))}catch{}plan()}));
+root.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{prefs.minutes=Number(b.dataset.minutes);choose();try{writeLocal(key,JSON.stringify(prefs))}catch{}plan()}));
 document.getElementById("moveAction").addEventListener("click",()=>{const b=document.getElementById("moveAction"),target=b.dataset.target||"#habits",id=b.dataset.taskId;if(target==="#tasksTitle"){taskFilter="open";renderTasks();document.querySelector('[aria-labelledby="tasksTitle"]')?.scrollIntoView({behavior:"smooth",block:"start"});const t=tasks.find(x=>String(x.id)===id);if(t){const row=[...document.querySelectorAll(".task-item")].find(el=>el.querySelector(".task-name")?.textContent===t.title);row?.setAttribute("tabindex","-1");row?.focus({preventScroll:true})}}else{document.getElementById("habits")?.scrollIntoView({behavior:"smooth",block:"start"});const recommended=document.getElementById("moveTitle")?.textContent;const matching=[...document.querySelectorAll("#habits .habit")].find(el=>el.querySelector(".habit-title")?.textContent===recommended);(matching?.querySelector("input")||document.querySelector("#habits .habit input:not(:checked)"))?.focus({preventScroll:true})}});
 choose();plan();window.dinchariyaRefreshCompass=plan;
 })()
@@ -613,6 +857,7 @@ const signOutBtn = document.getElementById("signOutBtn");
 const syncBtn = document.getElementById("syncBtn");
 function setCloudStatus(message){ if(cloudStatus) cloudStatus.textContent=message; }
 function setAuthUI(user){
+  activateLocalAccount(user||null);
   currentUser=user||null;
   document.getElementById("accountLabel").textContent=user ? ("Signed in: "+(user.email||"account")) : "Not signed in";
   authForm.classList.toggle("hidden",!!user);
@@ -624,15 +869,26 @@ if(window.supabase?.createClient){
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
+  let authStateEventSeen=false;
   supabaseClient.auth.getSession().then(({data,error})=>{
-    if(error){setCloudStatus("Couldn't check your session. Your local data is still available.");return;}
+    if(authStateEventSeen)return;
+    if(error){activateLocalAccount(null);setAuthUI(null);setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");return;}
+    activateLocalAccount(data.session?.user||null);
     setAuthUI(data.session?.user||null);
-    setCloudStatus(data.session?.user ? "Signed in. Your local data is unchanged until you choose Sync now." : "Sign in to enable manual cloud sync. Local mode still works.");
+    setCloudStatus(data.session?.user ? "Signed in. This account has separate local data. Guest data stays on this device and is not uploaded automatically." : "Sign in to enable manual cloud sync. Local mode still works.");
+  }).catch(()=>{
+    if(authStateEventSeen)return;
+    activateLocalAccount(null);setAuthUI(null);
+    setCloudStatus("Couldn't check your session. Showing guest-mode data; reload after checking your connection.");
   });
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    authStateEventSeen=true;
+    // Switch local storage scope on every sign-in/sign-out/account-change event.
+    // This callback only changes local app state; it does not issue another Supabase request.
+    activateLocalAccount(session?.user||null);
     setAuthUI(session?.user||null);
-    if(session?.user)setCloudStatus("Signed in. Review the first-sync merge before uploading or downloading data.");
-    else setCloudStatus("Signed out. Your local data remains on this device.");
+    if(session?.user)setCloudStatus("Signed in. Account-local data is isolated. Review the first-sync merge before choosing Sync now.");
+    else setCloudStatus("Signed out. Guest-mode data remains available on this device; account data stays separate.");
   });
 }else{
   setCloudStatus("Cloud sign-in library did not load. Your local data is still available; check your connection and reload.");
@@ -673,66 +929,105 @@ function mergeHabitHistory(remoteRows){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||!row.habits||typeof row.habits!=="object")continue;
     const local=data[row.day]&&typeof data[row.day]==="object"?data[row.day]:{};
     const merged={...row.habits,...local};
-    for(const h of HABITS) merged[h.id]=Boolean(local[h.id]||row.habits[h.id]);
+    for(const h of HABITS) merged[h.id]=Object.prototype.hasOwnProperty.call(local,h.id)?Boolean(local[h.id]):Boolean(row.habits[h.id]);
     data[row.day]=merged;
   }
 }
 function localTaskToCloud(t,userId){
   return {id:String(t.id),user_id:userId,title:String(t.title).trim().slice(0,120),category:String(t.category||"Personal").slice(0,40),
-    due_date:t.due||null,is_done:!!t.done,created_at:new Date(Number(t.created)||Date.now()).toISOString(),
+    due_date:t.due||null,start_time:t.startTime||null,end_time:t.endTime||null,is_done:!!t.done,created_at:new Date(Number(t.created)||Date.now()).toISOString(),
     updated_at:new Date(Number(t.updatedAt)||Number(t.created)||Date.now()).toISOString(),
     completed_at:t.completedAt||null,deleted_at:null,schema_version:1};
 }
 function cloudTaskToLocal(t){
-  return {id:String(t.id),title:t.title,category:t.category||"Personal",due:t.due_date||"",done:!!t.is_done,
+  return {id:String(t.id),title:t.title,category:t.category||"Personal",due:t.due_date||"",
+    startTime:t.start_time||"",endTime:t.end_time||"",done:!!t.is_done,
     created:Date.parse(t.created_at)||Date.now(),updatedAt:Date.parse(t.updated_at)||Date.now(),completedAt:t.completed_at||null};
 }
 syncBtn.addEventListener("click",async()=>{
   if(!supabaseClient||!currentUser||syncBusy)return;
+  const syncUserId=currentUser.id,syncScope=localAccountScope,syncProfile=activeProfile;
+  const assertSyncIdentity=()=>{
+    if(!currentUser||currentUser.id!==syncUserId||localAccountScope!==syncScope||activeProfile!==syncProfile)
+      throw Error("Account or profile changed during sync. No further local changes were applied; retry sync for the currently selected account.");
+  };
   syncBusy=true;syncBtn.disabled=true;syncBtn.textContent="Syncing…";
   const localDataBefore=JSON.parse(JSON.stringify(data));
-  const localTasksBefore=JSON.parse(JSON.stringify(tasks));
+  const localTasksBefore=JSON.parse(JSON.stringify(tasks));const localDeletedTasksBefore={...deletedTasks};
+  let localSyncStorageBefore=null;
   try{
+    // Capture local persistence before any cloud writes so a later local failure can be rolled back.
+    const historyStorageKey=profileHistoryKey(activeProfile);
+    localSyncStorageBefore=Object.fromEntries([historyStorageKey,TASK_KEY,DELETED_TASKS_KEY].map(key=>[key,readLocal(key)]));
     setCloudStatus("Checking your cloud records…");
     const [habitResult,taskResult]=await Promise.all([
-      supabaseClient.from("dinchariya_habit_days").select("day,habits,schema_version,updated_at").eq("user_id",currentUser.id),
-      supabaseClient.from("dinchariya_tasks").select("id,title,category,due_date,is_done,created_at,updated_at,completed_at,deleted_at,schema_version").eq("user_id",currentUser.id)
+      supabaseClient.from("dinchariya_habit_days").select("day,profile,habits,schema_version,updated_at").eq("user_id",currentUser.id).eq("profile",activeProfile),
+      supabaseClient.from("dinchariya_tasks").select("id,title,category,due_date,start_time,end_time,is_done,created_at,updated_at,completed_at,deleted_at,schema_version").eq("user_id",currentUser.id)
     ]);
     if(habitResult.error)throw habitResult.error;
     if(taskResult.error)throw taskResult.error;
-    const remoteHabits=habitResult.data||[],remoteTasks=(taskResult.data||[]).filter(t=>!t.deleted_at);
+    assertSyncIdentity();
+    const remoteHabits=habitResult.data||[],remoteTaskRows=taskResult.data||[],remoteTasks=remoteTaskRows.filter(t=>!t.deleted_at);
     const localHabitDays=Object.keys(data).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
-    const hasRemote=remoteHabits.length>0||remoteTasks.length>0;
-    if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\n\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" tasks\n\nProceed with a conservative merge? Habit checks are combined; matching task IDs use the newer timestamp. This first version does not sync deletions.")) {
+    if(!confirm("Sync preview for "+(currentUser.email||"your account")+":\n\nLocal: "+localHabitDays.length+" habit days, "+tasks.length+" tasks, "+Object.keys(deletedTasks).length+" deletion markers\nCloud: "+remoteHabits.length+" habit days, "+remoteTasks.length+" active tasks\n\nProceed with a conservative merge? Explicit local unchecked habits are preserved, matching tasks use the newer timestamp, and saved deletion markers prevent deleted tasks from reappearing.")){
       setCloudStatus("Sync cancelled. No cloud records were changed.");return;
     }
+    assertSyncIdentity();
     mergeHabitHistory(remoteHabits);
+    for(const row of remoteTaskRows)if(row.deleted_at){const stamp=Date.parse(row.deleted_at)||Date.parse(row.updated_at)||Date.now();deletedTasks[String(row.id)]=Math.max(Number(deletedTasks[String(row.id)])||0,stamp);}
     const taskMap=new Map();
-    for(const t of remoteTasks)taskMap.set(String(t.id),cloudTaskToLocal(t));
+    for(const t of remoteTasks)if(!Object.prototype.hasOwnProperty.call(deletedTasks,String(t.id)))taskMap.set(String(t.id),cloudTaskToLocal(t));
     for(const t of tasks){
+      if(Object.prototype.hasOwnProperty.call(deletedTasks,String(t.id)))continue;
       const local={...t,updatedAt:Number(t.updatedAt)||Number(t.created)||Date.now()};
       const remote=taskMap.get(String(t.id));
       if(!remote||local.updatedAt>remote.updatedAt)taskMap.set(String(t.id),local);
     }
     tasks=Array.from(taskMap.values());
+    writeLocal(DELETED_TASKS_KEY,JSON.stringify(deletedTasks));
     // Upsert only rows belonging to the authenticated user; RLS enforces ownership.
     const habitPayload=Object.keys(data).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(day=>({
-      user_id:currentUser.id,day,habits:data[day],schema_version:1,updated_at:new Date().toISOString()
+      user_id:currentUser.id,profile:activeProfile,day,habits:data[day],schema_version:1,updated_at:new Date().toISOString()
     }));
     const taskPayload=tasks.map(t=>localTaskToCloud(t,currentUser.id));
+    const tombstonePayload=remoteTaskRows.filter(row=>!row.deleted_at&&Object.prototype.hasOwnProperty.call(deletedTasks,String(row.id))).map(row=>({
+      id:String(row.id),user_id:currentUser.id,title:row.title,category:row.category||"Personal",due_date:row.due_date||null,
+      start_time:row.start_time||null,end_time:row.end_time||null,is_done:!!row.is_done,created_at:row.created_at,
+      updated_at:new Date().toISOString(),completed_at:row.completed_at||null,
+      deleted_at:new Date(Number(deletedTasks[String(row.id)])||Date.now()).toISOString(),schema_version:Number(row.schema_version)||1
+    }));
+    assertSyncIdentity();
     if(habitPayload.length){
-      const {error}=await supabaseClient.from("dinchariya_habit_days").upsert(habitPayload,{onConflict:"user_id,day"});
+      const {error}=await supabaseClient.from("dinchariya_habit_days").upsert(habitPayload,{onConflict:"user_id,profile,day"});
       if(error)throw error;
+      assertSyncIdentity();
+    }
+    if(tombstonePayload.length){
+      const {error}=await supabaseClient.from("dinchariya_tasks").upsert(tombstonePayload,{onConflict:"id"});
+      if(error)throw error;
+      assertSyncIdentity();
     }
     if(taskPayload.length){
       const {error}=await supabaseClient.from("dinchariya_tasks").upsert(taskPayload,{onConflict:"id"});
       if(error)throw error;
+      assertSyncIdentity();
     }
-    save();saveTasks();drawWeeklyChart();renderTasks();
-    setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Local data and cloud records were merged. Deletions are not synced in this version.");
+    assertSyncIdentity();
+    if(!save()||!saveTasks())throw Error("Cloud sync completed partially but local persistence failed. Retry sync after checking device storage.");
+    drawWeeklyChart();renderTasks();
+    setCloudStatus("Sync completed at "+new Date().toLocaleTimeString()+". Habit history and tasks were merged; saved deletions were applied to matching cloud tasks.");
   }catch(err){
-    data=localDataBefore;tasks=localTasksBefore;render();drawWeeklyChart();renderTasks();
-    setCloudStatus("Sync failed; local data is preserved. "+(err?.message||"Check connection and database permissions."));
+    const sameAccount=!!currentUser&&currentUser.id===syncUserId&&localAccountScope===syncScope&&activeProfile===syncProfile;
+    if(sameAccount){
+      let localRollbackFailed=false;
+      if(localSyncStorageBefore)for(const [key,value] of Object.entries(localSyncStorageBefore)){try{if(value===null)removeLocal(key);else writeLocal(key,value);}catch{localRollbackFailed=true;}}
+      data=localDataBefore;tasks=localTasksBefore;deletedTasks=localDeletedTasksBefore;lastPersistedTasks=JSON.parse(JSON.stringify(localTasksBefore));
+      render();drawWeeklyChart();renderTasks();
+      setCloudStatus("Sync failed"+(localRollbackFailed?"; local storage rollback was incomplete":"; local changes were rolled back where possible")+". "+(err?.message||"Check connection and database permissions.")+" If a cloud write succeeded before the failure, retry sync to reconcile it.");
+    }else{
+      setCloudStatus("Sync stopped because the signed-in account or active profile changed. The newly selected account's local data was left untouched. Retry sync if needed.");
+      render();drawWeeklyChart();renderTasks();
+    }
   }finally{syncBusy=false;syncBtn.disabled=false;syncBtn.textContent="Sync now";}
 });
 
@@ -779,48 +1074,132 @@ syncBtn.addEventListener("click",async()=>{
 
 
 /* Profile selector, date navigator, editable custom routine and live clock */
-function saveProfileState(){try{localStorage.setItem(PROFILE_KEY,activeProfile);localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS))}catch(e){toast("Could not save routine settings. Export a backup first.")}}
+function saveProfileState(){let previousProfile,previousCustom;try{previousProfile=readLocal(PROFILE_KEY);previousCustom=readLocal(CUSTOM_HABITS_KEY)}catch{toast("Could not read routine settings from device storage. Nothing was changed; check storage access and try again.");return false}try{writeLocal(PROFILE_KEY,activeProfile);writeLocal(CUSTOM_HABITS_KEY,JSON.stringify(CUSTOM_HABITS));return true}catch{try{if(previousProfile===null)removeLocal(PROFILE_KEY);else writeLocal(PROFILE_KEY,previousProfile);if(previousCustom===null)removeLocal(CUSTOM_HABITS_KEY);else writeLocal(CUSTOM_HABITS_KEY,previousCustom)}catch{}toast("Could not save routine settings. Previous settings were restored where possible; free device storage and try again.");return false}}
+let lastScheduleMinute="";
 function updateClock(){
  const el=document.getElementById("liveClock");if(!el)return;const now=new Date();
+ const minuteKey=now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate()+"-"+now.getHours()+"-"+now.getMinutes();
+ if(minuteKey!==lastScheduleMinute){lastScheduleMinute=minuteKey;render();drawWeeklyChart();renderTasks();}
  el.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
  el.title=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  if(!viewingCustomDate&&today!==todayKey()){today=todayKey();if(!data[today])data[today]={};const d=document.getElementById("viewDate");if(d)d.value=today;render();drawWeeklyChart();renderTasks();}
 }
 function setProfile(profile){
- activeProfile=profile==="ayurveda"?"ayurveda":"custom";HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;saveProfileState();
+ const previousProfile=activeProfile,previousData=data;
+ const nextProfile=profile==="ayurveda"?"ayurveda":"custom";
+ let nextData;
+ try{
+  writeLocal(profileHistoryKey(previousProfile),JSON.stringify(previousData));
+  nextData=loadHistoryForAccount(profileHistoryKey(nextProfile));
+ }catch{toast("Could not safely load the selected profile's saved progress. Your current profile was kept unchanged; check device storage and try again.");document.getElementById("profileSelect").value=previousProfile;return;}
+ if(!nextData[today])nextData[today]={};
+ activeProfile=nextProfile;data=nextData;
+ HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+ if(!saveProfileState()){activeProfile=previousProfile;data=previousData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;document.getElementById("profileSelect").value=activeProfile;return;}
  document.getElementById("profileSelect").value=activeProfile;
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
- document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
- document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
+ document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";
+ document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
 }
 function initRoutineControls(){
+ try{const raw=readLocal("dinchariya-ayurveda-custom-v1");const edited=raw===null?null:JSON.parse(raw);if(edited!==null&&!Array.isArray(edited))throw Error("Invalid saved Ayurveda routine");if(Array.isArray(edited)&&edited.length)AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...edited);}catch{startupStorageRecoveryNeeded=true;}
  const profile=document.getElementById("profileSelect"),date=document.getElementById("viewDate");profile.value=activeProfile;date.value=today;
- document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");
+ document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
  document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"View routine details";
  document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
  profile.addEventListener("change",()=>setProfile(profile.value));
+ document.getElementById("restoreAyurvedaBtn").addEventListener("click",()=>{
+ if(!confirm("Restore the original Ayurveda routine? Your edited version will be replaced."))return;
+ const before=AYURVEDA_HABITS.map(h=>({...h}));let savedBefore;try{savedBefore=readLocal("dinchariya-ayurveda-custom-v1")}catch{toast("Could not read the saved routine from device storage. Nothing was changed.");return;}
+ AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...AYURVEDA_ORIGINAL.map(h=>({...h})));
+ try{removeLocal("dinchariya-ayurveda-custom-v1");}
+ catch{AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...before);HABITS=AYURVEDA_HABITS;try{if(savedBefore!==null)writeLocal("dinchariya-ayurveda-custom-v1",savedBefore)}catch{}toast("Could not restore the template because device storage is unavailable. Your previous routine was restored where possible.");return;}
+ HABITS=AYURVEDA_HABITS;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();toast("Original Ayurveda template restored.");
+});
  date.addEventListener("change",()=>{if(!date.value)return;today=date.value;viewingCustomDate=today!==todayKey();if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();toast("Viewing "+prettyDate(today));});
  document.getElementById("todayBtn").addEventListener("click",()=>{today=todayKey();viewingCustomDate=false;date.value=today;if(!data[today])data[today]={};render();drawWeeklyChart();renderTasks();});
- document.getElementById("editRoutineBtn").addEventListener("click",()=>{
-  if(activeProfile!=="custom"){toast("Switch to Custom routine to edit your own schedule.");return;}
-  if(!CUSTOM_HABITS.length){toast("Add a habit to start your routine.");return;}
-  const menu=CUSTOM_HABITS.map((h,i)=>(i+1)+". "+h.title+" ("+h.time+")").join(" | ");
-  const choice=prompt("Enter the number of the habit to edit, or 0 to remove one. "+menu);if(choice===null)return;
-  const n=Number(choice);
-  if(n===0){const rem=prompt("Number of habit to remove: "+menu);if(rem===null)return;const ix=Number(rem)-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}if(!confirm("Remove "+CUSTOM_HABITS[ix].title+" from your custom routine?"))return;CUSTOM_HABITS.splice(ix,1);}
-  else{const ix=n-1;if(!Number.isInteger(ix)||ix<0||ix>=CUSTOM_HABITS.length){toast("Invalid habit number.");return;}const h=CUSTOM_HABITS[ix];const title=prompt("Habit name:",h.title);if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}const sub=prompt("Description:",h.sub||"");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or After college):",h.time||"");if(time===null)return;CUSTOM_HABITS[ix]={...h,title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:time.trim().slice(0,40)};}
-  saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Custom routine saved.");
+ document.getElementById("editRoutineBtn").addEventListener("click",()=>openRoutineEditor());
+ document.getElementById("addHabitBtn").addEventListener("click",()=>{if(activeProfile==="custom")openRoutineEditor(null,true);});
+ const routineModal=document.getElementById("routineModal"),routineForm=document.getElementById("routineForm");
+ let routineEditingId=null;
+ function routineList(){return activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS}
+ function saveAyurvedaRoutine(before){try{writeLocal("dinchariya-ayurveda-custom-v1",JSON.stringify(AYURVEDA_HABITS));return true}catch{AYURVEDA_HABITS.splice(0,AYURVEDA_HABITS.length,...before.map(h=>({...h})));HABITS=AYURVEDA_HABITS;toast("Could not save the routine. Your previous version was restored where possible; free device storage and try again.");return false}}
+ function refreshRoutineChoices(selectedId){
+  const list=routineList(),select=document.getElementById("routineActivitySelect");select.innerHTML="";
+  list.forEach(h=>{const option=document.createElement("option");option.value=h.id;option.textContent=h.title;select.append(option)});
+  select.disabled=!list.length;
+  if(selectedId&&list.some(h=>h.id===selectedId))select.value=selectedId;
+  loadRoutineFields(select.value||null);
+ }
+ function loadRoutineFields(id){
+  const h=routineList().find(x=>x.id===id);routineEditingId=h?h.id:null;
+  document.getElementById("routineTitle").value=h?.title||"";
+  document.getElementById("routineDescription").value=h?.sub||"";
+  document.getElementById("routineDisplayTime").value=h?.time||"Flexible";
+  document.getElementById("routineStart").value=h?.startTime||"";
+  document.getElementById("routineEnd").value=h?.endTime||"";
+  document.getElementById("routineDelete").disabled=!h;
+  document.getElementById("routineSave").textContent=h?"Save activity":"Add activity";
+ }
+ function openRoutineEditor(id,createNew=false){
+  routineModal.classList.remove("hidden");routineModal.setAttribute("aria-hidden","false");
+  document.getElementById("routineNew").classList.toggle("hidden",activeProfile==="ayurveda");
+  document.getElementById("routineEditorTitle").textContent=activeProfile==="ayurveda"?"Edit Ayurveda routine":"Edit custom routine";
+  refreshRoutineChoices(id);
+  if(createNew&&activeProfile==="custom")loadRoutineFields(null);
+  document.getElementById("routineTitle").focus();
+ }
+ function closeRoutineEditor(){routineModal.classList.add("hidden");routineModal.setAttribute("aria-hidden","true")}
+ document.getElementById("routineCancel").addEventListener("click",closeRoutineEditor);
+ document.getElementById("routineCancelBottom").addEventListener("click",closeRoutineEditor);
+ document.getElementById("routineActivitySelect").addEventListener("change",e=>loadRoutineFields(e.target.value));
+ document.getElementById("routineNew").addEventListener("click",()=>{loadRoutineFields(null);document.getElementById("routineTitle").focus()});
+ routineForm.addEventListener("submit",e=>{
+  e.preventDefault();const title=document.getElementById("routineTitle").value.trim();
+  if(!title){toast("Give the activity a name.");document.getElementById("routineTitle").focus();return}
+  const st=document.getElementById("routineStart").value,et=document.getElementById("routineEnd").value;
+  if((st&&!et)||(!st&&et)){toast("Choose both start and end times, or leave both blank.");return}
+  if(st&&et&&et<=st){toast("End time must be later than start time. Overnight activities are not supported.");return}
+  const list=routineList(),old=list.find(h=>h.id===routineEditingId),before=list.map(h=>({...h}));
+  const item={id:old?.id||"custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),title:title.slice(0,80),sub:document.getElementById("routineDescription").value.trim().slice(0,140),time:document.getElementById("routineDisplayTime").value.trim().slice(0,40)||"Flexible",startTime:st,endTime:et,group:old?.group||"Custom"};
+  if(old)Object.assign(old,item);else{if(activeProfile!=="custom"){toast("The preset routine can be edited but not expanded from this control.");return}CUSTOM_HABITS.push(item)}
+  let routineSaved=false;
+  if(activeProfile==="ayurveda")routineSaved=saveAyurvedaRoutine(before);
+  else routineSaved=saveProfileState();
+  if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
+  HABITS=list;render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
+  refreshRoutineChoices(item.id);toast(old?"Activity updated.":"Activity added.");
  });
- document.getElementById("addHabitBtn").addEventListener("click",()=>{
-  if(activeProfile!=="custom")return;const title=prompt("New habit name:");if(title===null)return;if(!title.trim()){toast("A habit needs a name.");return;}
-  const sub=prompt("Short description:","A small promise to yourself");if(sub===null)return;const time=prompt("Scheduled time (e.g. 7:30 AM or Evening):","Anytime");if(time===null)return;
-  CUSTOM_HABITS.push({id:"custom-"+Date.now().toString(36),title:title.trim().slice(0,80),sub:sub.trim().slice(0,140),time:time.trim().slice(0,40),group:"Custom"});
-  saveProfileState();HABITS=CUSTOM_HABITS;render();drawWeeklyChart();toast("Habit added to your custom routine.");
+ document.getElementById("routineDelete").addEventListener("click",()=>{
+  if(!routineEditingId)return;const list=routineList(),ix=list.findIndex(h=>h.id===routineEditingId);if(ix<0)return;
+  const name=list[ix].title;if(!confirm('Remove "'+name.replace(/"/g,'\\"')+'" from this routine? Past completion records are retained but will not count toward this routine’s current totals.'))return;
+  const before=list.map(h=>({...h}));
+  list.splice(ix,1);
+  let routineSaved=false;
+  if(activeProfile==="ayurveda")routineSaved=saveAyurvedaRoutine(before);
+  else routineSaved=saveProfileState();
+  if(!routineSaved){list.splice(0,list.length,...before);HABITS=list;return;}
+  HABITS=list;render();drawWeeklyChart();refreshRoutineChoices();toast("Activity removed. Existing history is retained.");
  });
+ routineModal.addEventListener("click",e=>{if(e.target===routineModal)closeRoutineEditor()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!routineModal.classList.contains("hidden"))closeRoutineEditor()});
  updateClock();setInterval(updateClock,1000);
+ document.querySelectorAll("[data-welcome-profile]").forEach(button=>button.addEventListener("click",()=>{
+   const chosen=button.dataset.welcomeProfile,previousProfile=activeProfile,previousData=data;
+   const nextProfile=chosen==="ayurveda"?"ayurveda":"custom";let nextData;
+   try{writeLocal(profileHistoryKey(previousProfile),JSON.stringify(previousData));nextData=loadHistoryForAccount(profileHistoryKey(nextProfile));}
+   catch{toast("Could not safely load the selected profile's saved progress. Your current profile was kept unchanged; check device storage and try again.");profile.value=previousProfile;return;}
+   if(!nextData[today])nextData[today]={};
+   activeProfile=nextProfile;data=nextData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;
+   if(!saveProfileState()){activeProfile=previousProfile;data=previousData;HABITS=activeProfile==="ayurveda"?AYURVEDA_HABITS:CUSTOM_HABITS;profile.value=activeProfile;return;}profile.value=activeProfile;document.getElementById("welcomeOverlay").classList.add("hidden");
+   document.getElementById("addHabitBtn").classList.toggle("hidden",activeProfile!=="custom");document.getElementById("editRoutineBtn").textContent=activeProfile==="custom"?"Edit routine":"Edit Ayurveda routine";document.getElementById("restoreAyurvedaBtn").classList.toggle("hidden",activeProfile!=="ayurveda");
+   document.getElementById("profileNote").textContent=activeProfile==="ayurveda"?"Ayurveda-inspired daily rhythm selected. General lifestyle guidance, not medical advice.":"Your custom routine is editable and saved on this device.";
+   render();drawWeeklyChart();window.dinchariyaRefreshCompass?.();
+ }));
+ if(!savedProfile){document.getElementById("welcomeOverlay").classList.remove("hidden");}
 }
 
 initRoutineControls();
-render();drawWeeklyChart();if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();drawWeeklyChart();if(startupStorageRecoveryNeeded)toast("Saved routine data could not be read. Your stored data was not intentionally deleted; export/repair storage before making changes.");if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
