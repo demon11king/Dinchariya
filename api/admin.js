@@ -1,4 +1,4 @@
-const { db, json, method, admin, crypto } = require("../lib/shared");
+const { db, json, admin, crypto } = require("../lib/shared");
 module.exports = async (req, res) => {
   if (!["GET", "POST"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST");
@@ -8,12 +8,52 @@ module.exports = async (req, res) => {
   try {
     const client = db();
     if (req.method === "GET") {
-      const { data, error } = await client.from("quiz_questions")
-        .select("id,position,question,answer,aliases,active").order("position");
-      if (error) throw error;
-      return json(res, 200, { questions: data || [] });
+      const [{ data: questions, error: qError }, { data: submissions, error: sError }] = await Promise.all([
+        client.from("quiz_questions").select("id,position,question,answer,aliases,active").order("position"),
+        client.from("quiz_attempts").select("id,player_name,status,answers,score,max_score,percent,needs_review,reviewed_at,created_at,completed_at")
+          .eq("status", "completed").order("created_at", { ascending: false }).limit(50)
+      ]);
+      if (qError) throw qError;
+      if (sError) throw sError;
+      return json(res, 200, { questions: questions || [], submissions: submissions || [] });
     }
-    const questions = req.body && req.body.questions;
+
+    const body = req.body || {};
+    if (body.action === "review") {
+      const attemptId = String(body.attemptId || "");
+      const points = body.points;
+      if (!attemptId || !Array.isArray(points) || points.length > 50) return json(res, 400, { error: "Invalid review request." });
+      const { data: attempt, error: readError } = await client.from("quiz_attempts")
+        .select("id,answers,max_score").eq("id", attemptId).eq("status", "completed").maybeSingle();
+      if (readError) throw readError;
+      if (!attempt || !Array.isArray(attempt.answers)) return json(res, 404, { error: "Submission not found." });
+      const adjustments = new Map();
+      for (const item of points) {
+        if (!item || typeof item.questionId !== "string" || !Number.isInteger(item.points) || item.points < 0 || item.points > 10) {
+          return json(res, 400, { error: "Every reviewed score must be an integer from 0 to 10." });
+        }
+        adjustments.set(item.questionId, item.points);
+      }
+      const reviewedAnswers = attempt.answers.map(item => ({
+        ...item,
+        points: adjustments.has(item.questionId) ? adjustments.get(item.questionId) : item.points,
+        reviewed: true
+      }));
+      if (reviewedAnswers.some(item => !Number.isInteger(item.points) || item.points < 0 || item.points > 10)) {
+        return json(res, 400, { error: "Stored evaluation data is invalid." });
+      }
+      const score = reviewedAnswers.reduce((sum, item) => sum + item.points, 0);
+      const maxScore = attempt.max_score || reviewedAnswers.length * 10;
+      const percent = Math.round(score / maxScore * 100);
+      const { error: updateError } = await client.from("quiz_attempts").update({
+        answers: reviewedAnswers, score, max_score: maxScore, percent,
+        needs_review: false, reviewed_at: new Date().toISOString()
+      }).eq("id", attemptId);
+      if (updateError) throw updateError;
+      return json(res, 200, { reviewed: true, score, maxScore, percent });
+    }
+
+    const questions = body.questions;
     if (!Array.isArray(questions) || questions.length < 1 || questions.length > 50) {
       return json(res, 400, { error: "Provide between 1 and 50 questions." });
     }
@@ -31,6 +71,6 @@ module.exports = async (req, res) => {
     return json(res, 200, { saved: normalized.length });
   } catch (error) {
     console.error("admin endpoint:", error.message);
-    return json(res, 503, { error: "Question management is temporarily unavailable." });
+    return json(res, 503, { error: "Owner tools are temporarily unavailable." });
   }
 };
