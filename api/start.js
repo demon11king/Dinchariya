@@ -1,4 +1,4 @@
-const { db, json, method, cleanName, sha, crypto } = require("./_lib/shared");
+const { db, json, method, cleanName, sha, crypto } = require("../lib/shared");
 module.exports = async (req, res) => {
   if (!method(req, res, "POST")) return;
   try {
