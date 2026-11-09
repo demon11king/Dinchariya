@@ -15,7 +15,7 @@ Do not commit these values or put them in frontend JavaScript.
 
 ## Database
 
-Run `supabase/schema.sql` in the Supabase SQL Editor. Then seed the 15 owner-approved questions through the authenticated admin endpoint/panel.
+Run `supabase/schema.sql` in the Supabase SQL Editor. It creates the private tables and seeds the 15 canonical questions if the question table is empty. Use `/admin.html` with the `ADMIN_PASSWORD` to edit questions and review submissions.
 
 ## API
 
