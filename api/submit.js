@@ -1,4 +1,4 @@
-const { db, json, method, sha } = require("./_lib/shared");
+const { db, json, method, sha, secureEqual } = require("./_lib/shared");
 
 const outputSchema = {
   type: "object",
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       .select("id,token_hash,question_snapshot,status")
       .eq("id", attemptId).maybeSingle();
     if (readError) throw readError;
-    if (!attempt || attempt.token_hash !== sha(token)) return json(res, 404, { error: "Quiz attempt not found." });
+    if (!attempt || !secureEqual(attempt.token_hash, sha(token))) return json(res, 404, { error: "Quiz attempt not found." });
     if (attempt.status !== "in_progress") return json(res, 409, { error: "This attempt has already been submitted or is being processed." });
 
     const snapshot = Array.isArray(attempt.question_snapshot) ? attempt.question_snapshot : [];
@@ -132,7 +132,7 @@ module.exports = async (req, res) => {
     }).eq("id", attemptId).eq("status", "grading");
     if (saveError) throw saveError;
     claimed = false;
-    return json(res, 200, { score, maxScore, percent, evaluations: results.map(({ questionId, question, answer, points, feedback }) => ({ questionId, question, answer, points, feedback })) });
+    return json(res, 200, { score, maxScore, percent, evaluations: results.map(({ questionId, question, answer, expectedAnswer, points, feedback }) => ({ questionId, question, answer, points, feedback })) });
   } catch (error) {
     console.error("submit endpoint:", error.message);
     if (claimed) {
