@@ -1,4 +1,4 @@
-const { db, json, method, sha, secureEqual } = require("./_lib/shared");
+const { db, json, method, sha, secureEqual } = require("../lib/shared");
 
 const outputSchema = {
   type: "object",
