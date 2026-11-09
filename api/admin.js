@@ -1,5 +1,4 @@
 const { db, json, method, admin, crypto } = require("../lib/shared");
-const { db, json, method, admin, crypto } = require("../lib/shared");
 module.exports = async (req, res) => {
   if (!["GET", "POST"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST");
