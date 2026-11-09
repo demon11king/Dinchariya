@@ -64,3 +64,23 @@ $$;
 
 revoke all on function public.replace_quiz_questions(jsonb) from public, anon, authenticated;
 grant execute on function public.replace_quiz_questions(jsonb) to service_role;
+
+-- Seed the original 15 answers. Existing rows are left untouched on re-run.
+insert into public.quiz_questions (id, position, question, answer, aliases, active)
+values
+  ('00000000-0000-4000-8000-000000000001', 1, "What's Abhay's favourite colour?", "Blue", '["blue","navy blue","light blue","dark blue"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000002', 2, "What's Abhay's favourite anime?", "Attack on Titan", '["attack on titan","aot","shingeki no kyojin"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000003', 3, "Who is Abhay's favourite anime character?", "Mikasa Ackerman", '["mikasa","mikasa ackerman","mikasa ackermann"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000004', 4, "What's Abhay's favourite game?", "MiSide", '["miside","mi side"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000005', 5, "What's Abhay's dream career?", "Entrepreneur", '["entrepreneur","business owner","founder","starting my own business","businessman","businesswoman"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000006', 6, "What's Abhay's biggest ambition?", "Happiness", '["happiness","to be happy","living a happy life","a happy life"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000007', 7, "What's Abhay's favourite food?", "Chicken tandoori", '["chicken tandoori","tandoori chicken","chicken tandori"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000008', 8, "Is Abhay more introverted or extroverted?", "Ambivert", '["ambivert","a mix of introvert and extrovert","both introvert and extrovert","in between"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000009', 9, "What annoys Abhay the most?", "People who destroy his peace", '["people who disturb my peace","people who ruin my peace","people disturbing his peace","people who take away his peace","people who disturb his peace"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000010', 10, "What's Abhay's biggest fear?", "Losing someone", '["losing someone","losing loved ones","loss of loved ones","losing the people he loves","losing someone close"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000011', 11, "What matters most to Abhay in a friendship?", "Understanding", '["understanding","being understood","mutual understanding","someone who understands me","understand"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000012', 12, "Which music genres does Abhay enjoy most?", "Rock and heavy metal", '["rock","heavy metal","rock and metal","hard rock","hard metal","rock music and metal"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000013', 13, "Where would Abhay ideally like to live?", "Near a beach", '["near the beach","by the beach","near a beach","beachside","beside the sea","near the sea","coastal area"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000014', 14, "What's one thing Abhay says he cannot live without?", "Food", '["food","eating","something to eat"]'::jsonb, true),
+  ('00000000-0000-4000-8000-000000000015', 15, "What's something most people don't know about Abhay?", "He loves you all", '["i love you all","i love ya all","he loves you all","loves you all","he cares about everyone","love you all"]'::jsonb, true)
+on conflict (id) do nothing;
