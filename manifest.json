@@ -1,18 +1,11 @@
 {
-  "name": "Dinchariya — Daily Rhythm",
-  "short_name": "Dinchariya",
-  "description": "A calm, practical daily routine tracker.",
+  "name": "How Much Do You Know Abhay?",
+  "short_name": "Know Abhay",
+  "description": "A friends-only quiz to see who knows Abhay best.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#11150d",
-  "theme_color": "#11150d",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#0b0b12",
+  "theme_color": "#101018",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
