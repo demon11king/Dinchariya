@@ -22,12 +22,18 @@ create table if not exists public.quiz_attempts (
   score integer,
   max_score integer,
   percent integer,
+  needs_review boolean not null default false,
+  reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   completed_at timestamptz
 );
 
 create index if not exists quiz_attempts_leaderboard_idx
   on public.quiz_attempts (status, score desc, percent desc, completed_at asc);
+alter table public.quiz_attempts add column if not exists needs_review boolean not null default false;
+alter table public.quiz_attempts add column if not exists reviewed_at timestamptz;
+
+create index if not exists quiz_attempts_review_idx on public.quiz_attempts (status, needs_review, created_at desc);
 create index if not exists quiz_attempts_created_idx
   on public.quiz_attempts (created_at desc);
 
