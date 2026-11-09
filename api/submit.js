@@ -132,7 +132,7 @@ module.exports = async (req, res) => {
     }).eq("id", attemptId).eq("status", "grading");
     if (saveError) throw saveError;
     claimed = false;
-    return json(res, 200, { score, maxScore, percent, evaluations: results.map(({ questionId, question, answer, expectedAnswer, points, feedback }) => ({ questionId, question, answer, points, feedback })) });
+    return json(res, 200, { score, maxScore, percent, evaluations: results.map(({ questionId, question, answer, expectedAnswer, points, feedback }) => ({ questionId, question, answer, expectedAnswer, points, feedback })) });
   } catch (error) {
     console.error("submit endpoint:", error.message);
     if (claimed) {
