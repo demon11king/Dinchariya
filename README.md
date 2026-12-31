@@ -82,6 +82,10 @@ The roadmap is a set of possible directions, not a promise of delivery. Features
 
 Bug reports, thoughtful feature proposals, documentation improvements, and code contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and use the issue templates so reports include useful context.
 
+## Community
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Bug reports and feature proposals should use the repository's issue templates.
+
 ## Security
 
 Please do not publish vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) for the reporting process.
