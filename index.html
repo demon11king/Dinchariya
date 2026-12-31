@@ -51,7 +51,7 @@
     <div id="habitList"></div>
   </section>
   <section class="card">
-    <div class="section-head"><div><h2>Last seven days</h2><p class="sub">A day counts when you complete at least five habits.</p></div></div>
+    <div class="section-head"><div><h2>Last seven days</h2><p class="sub">A day counts when you complete five habits, or all of them if your list is shorter.</p></div></div>
     <div class="history" id="history"></div>
   </section>
   <section class="card">
@@ -115,14 +115,14 @@ function render(){
   });
   const average=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);const n=state.habits.length;return n?countFor(dateKey(d))/n:0});
   $("averageCount").textContent=Math.round(average.reduce((a,b)=>a+b,0)/7*100)+"%";
-  let streak=0;for(let i=0;i<3650;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dateKey(d);if(countFor(k)>=5)streak++;else if(i===0)continue;else break}
+  let streak=0;for(let i=0;i<3650;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dateKey(d),threshold=Math.min(5,state.habits.length);if(threshold>0&&countFor(k)>=threshold)streak++;else if(i===0)continue;else break}
   $("streakCount").textContent=streak+" "+(streak===1?"day":"days");
   renderHistory();renderEditor();
 }
 function toggleHabit(id,checked){const key=today(),values=new Set(completedFor(key));checked?values.add(id):values.delete(id);state.days[key]=[...values];save();render()}
 function renderHistory(){
   const root=$("history");root.replaceChildren();const fmt=new Intl.DateTimeFormat(undefined,{weekday:"short"});
-  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dateKey(d),n=countFor(key),total=state.habits.length,day=document.createElement("div");day.className="day"+(total&&n>=Math.min(5,total)?" done":"")+(i===0?" today":"");
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dateKey(d),n=countFor(key),total=state.habits.length,day=document.createElement("div");day.className="day"+(total>0&&n>=Math.min(5,total)?" done":"")+(i===0?" today":"");
     const strong=document.createElement("strong");strong.textContent=n+"/"+total;const span=document.createElement("span");span.textContent=fmt.format(d);day.append(strong,span);root.append(day)}
 }
 function renderEditor(){
