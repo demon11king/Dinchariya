@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="48" fill="#b6e3a1"/><path d="M54 40h35c42 0 63 23 63 56s-21 56-63 56H54V40zm29 25v62h7c22 0 34-10 34-31S112 65 90 65h-7z" fill="#172419"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Dinchariya leaf icon">
+  <rect width="192" height="192" rx="48" fill="#dcebdc"/>
+  <path d="M139 43C83 48 49 72 48 113c-1 23 16 39 38 38 41-1 65-45 53-108Z" fill="#376b4a"/>
+  <path d="M55 145c18-31 42-54 73-76" fill="none" stroke="#f4f6f1" stroke-width="8" stroke-linecap="round"/>
+</svg>
